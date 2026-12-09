@@ -1,61 +1,76 @@
-\import React from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
-// Smooth, natural settling curves (Apple / editorial UI physics)
-export const EASE_SMOOTH: [number, number, number, number] = [0.16, 1, 0.3, 1];
-export const EASE_SNAPPY: [number, number, number, number] = [0.22, 1, 0.36, 1];
+// Calibrated motion curves: responsive, tactile, never sluggish
+export const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
+export const EASE_STANDARD: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-export const SPRING_TAB = {
+export const SPRING_SNAPPY = {
   type: 'spring' as const,
-  stiffness: 460,
-  damping: 36,
-  mass: 0.85
+  stiffness: 440,
+  damping: 32,
+  mass: 0.75
 };
 
 export const SPRING_GENTLE = {
   type: 'spring' as const,
   stiffness: 320,
   damping: 28,
-  mass: 0.9
+  mass: 0.85
 };
 
-export const VIEW_TRANSITION = {
+export const PAGE_TRANSITION = {
   initial: { opacity: 0, y: 12 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
-  transition: { duration: 0.24, ease: EASE_SMOOTH }
-};
-
-export const SUBVIEW_TRANSITION = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6 },
-  transition: { duration: 0.2, ease: EASE_SMOOTH }
-};
-
-export const STAGGER_CONTAINER = {
-  hidden: { opacity: 0 },
-  visible: {
+  animate: {
     opacity: 1,
-    transition: {
-      staggerChildren: 0.055,
-      delayChildren: 0.03
-    }
+    y: 0,
+    transition: { duration: 0.24, ease: EASE_OUT_EXPO }
+  },
+  exit: {
+    opacity: 0,
+    y: -8,
+    transition: { duration: 0.16, ease: EASE_STANDARD }
   }
 };
 
-export const STAGGER_ITEM = {
-  hidden: { opacity: 0, y: 14 },
-  visible: {
+export const SUBTAB_TRANSITION = {
+  initial: { opacity: 0, y: 8 },
+  animate: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.28, ease: EASE_SMOOTH }
+    transition: { duration: 0.2, ease: EASE_OUT_EXPO }
+  },
+  exit: {
+    opacity: 0,
+    y: -6,
+    transition: { duration: 0.14, ease: EASE_STANDARD }
+  }
+};
+
+export const MODAL_BACKDROP = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0.18, ease: 'easeOut' as const } },
+  exit: { opacity: 0, transition: { duration: 0.15, ease: 'easeIn' as const } }
+};
+
+export const MODAL_PANEL = {
+  initial: { opacity: 0, scale: 0.95, y: 14 },
+  animate: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: { duration: 0.22, ease: EASE_OUT_EXPO }
+  },
+  exit: {
+    opacity: 0,
+    scale: 0.96,
+    y: 10,
+    transition: { duration: 0.15, ease: EASE_STANDARD }
   }
 };
 
 /**
- * Smooth rolling numeric counter for seat counts and live KPIs.
- * Uses tabular-nums and compositor-only transform/opacity to prevent jitter.
+ * Smooth vertical tick transition for live numbers (seat counts, totals, KPIs).
  */
 export function AnimatedNumber({
   value,
@@ -65,14 +80,14 @@ export function AnimatedNumber({
   className?: string;
 }) {
   return (
-    <span className={`relative inline-flex items-baseline overflow-hidden tabular-nums ${className}`}>
+    <span className={`inline-flex overflow-hidden align-bottom tabular-nums ${className}`}>
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={String(value)}
-          initial={{ y: 8, opacity: 0 }}
+          initial={{ y: 10, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: -8, opacity: 0 }}
-          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+          exit={{ y: -10, opacity: 0 }}
+          transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
           className="inline-block tabular-nums"
         >
           {value}
@@ -83,34 +98,7 @@ export function AnimatedNumber({
 }
 
 /**
- * Smooth compositor-accelerated occupancy bar using scaleX.
- */
-export function SmoothOccupancyBar({
-  rate,
-  barColor,
-  barTrack,
-  heightClass = 'h-2.5'
-}: {
-  rate: number;
-  barColor: string;
-  barTrack: string;
-  heightClass?: string;
-}) {
-  const clamped = Math.min(100, Math.max(0, Number(rate) || 0));
-  return (
-    <div className={`w-full ${heightClass} rounded-full overflow-hidden ${barTrack}`}>
-      <motion.div
-        className={`h-full w-full rounded-full origin-left ${barColor}`}
-        initial={false}
-        animate={{ scaleX: clamped / 100 }}
-        transition={{ duration: 0.45, ease: EASE_SMOOTH }}
-      />
-    </div>
-  );
-}
-
-/**
- * Smooth height + opacity accordion wrapper for collapsible sections.
+ * Smooth height + opacity accordion wrapper for expandable panels and cards.
  */
 export function SmoothCollapse({
   isOpen,
@@ -126,9 +114,22 @@ export function SmoothCollapse({
       {isOpen && (
         <motion.div
           initial={{ height: 0, opacity: 0 }}
-          animate={{ height: 'auto', opacity: 1 }}
-          exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+          animate={{
+            height: 'auto',
+            opacity: 1,
+            transition: {
+              height: { duration: 0.24, ease: EASE_OUT_EXPO },
+              opacity: { duration: 0.18, delay: 0.04 }
+            }
+          }}
+          exit={{
+            height: 0,
+            opacity: 0,
+            transition: {
+              height: { duration: 0.2, ease: EASE_STANDARD },
+              opacity: { duration: 0.12 }
+            }
+          }}
           className={`overflow-hidden ${className}`}
         >
           {children}
@@ -139,31 +140,34 @@ export function SmoothCollapse({
 }
 
 /**
- * Animated inline alert/notice banner with smooth entrance & exit.
+ * Animated inline alert/notice banner with crisp enter/exit.
  */
 export function AnimatedNotice({
-  show,
-  noticeKey,
-  className = '',
-  children
+  notice,
+  className = ''
 }: {
-  show: boolean;
-  noticeKey?: string;
+  notice: { type?: string; text: string } | string | null;
   className?: string;
-  children: React.ReactNode;
 }) {
+  const text = typeof notice === 'string' ? notice : notice?.text;
+  const type = typeof notice === 'string' ? 'success' : notice?.type || 'success';
+
   return (
-    <AnimatePresence initial={false} mode="wait">
-      {show && (
+    <AnimatePresence initial={false}>
+      {text && (
         <motion.div
-          key={noticeKey || 'notice'}
-          initial={{ opacity: 0, y: -6, scale: 0.99 }}
+          key={text}
+          initial={{ opacity: 0, y: -6, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -4, scale: 0.99 }}
-          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-          className={className}
+          exit={{ opacity: 0, y: -6, scale: 0.985 }}
+          transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+          className={`p-3 rounded-xl text-xs font-semibold border ${
+            type === 'error'
+              ? 'bg-rose-50 text-rose-800 border-rose-200'
+              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+          } ${className}`}
         >
-          {children}
+          {text}
         </motion.div>
       )}
     </AnimatePresence>
