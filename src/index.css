@@ -7,14 +7,13 @@
 
   html,
   body {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    letter-spacing: -0.011em;
+    letter-spacing: -0.01em;
     line-height: 1.55;
-    font-size: 15px;
-    color: #18181b;
-    background-color: #fafafa;
+    color: #0f172a;
+    background-color: #fbf8f3;
   }
 
   p,
@@ -24,8 +23,7 @@
   textarea,
   select,
   button {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    letter-spacing: -0.01em;
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   }
 
   h1,
@@ -34,8 +32,8 @@
   h4,
   h5,
   h6 {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    letter-spacing: -0.022em;
+    font-family: 'Be Vietnam Pro', 'Montserrat', sans-serif;
+    letter-spacing: -0.02em;
     line-height: 1.3;
     text-wrap: balance;
   }
@@ -54,7 +52,7 @@
   select:focus-visible {
     outline: none;
     border-color: #165b40;
-    box-shadow: 0 0 0 3px rgba(22, 91, 64, 0.12);
+    box-shadow: 0 0 0 3px rgba(22, 91, 64, 0.14);
   }
 
   button:focus-visible {
@@ -62,23 +60,25 @@
     box-shadow: 0 0 0 2px #ffffff, 0 0 0 4px rgba(22, 91, 64, 0.45);
   }
 
-  .font-sans,
+  .font-sans {
+    font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+
   .font-heading,
   .font-serif {
-    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: 'Be Vietnam Pro', 'Montserrat', sans-serif;
   }
 
   .font-mono {
-    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
   }
 }
 
 /* Subtle custom scrollbars */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 
 ::-webkit-scrollbar-track {
@@ -86,12 +86,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(161, 161, 170, 0.4);
+  background: rgba(148, 163, 184, 0.45);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(113, 113, 122, 0.6);
+  background: rgba(100, 116, 139, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {
