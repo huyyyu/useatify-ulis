@@ -1,11 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
-  <!-- Bottom sage-green ground ring -->
   <path
     d="M170 364 C116 382 95 415 112 438 C132 465 215 474 302 454 C382 436 420 400 400 374 C389 360 364 354 334 354 L330 374 C354 374 370 380 375 390 C384 408 345 430 288 441 C222 454 155 446 142 426 C132 411 148 392 184 379 Z"
     fill="#69ac8e"
   />
-
-  <!-- Map pin body (left darker forest green + right emerald green half) -->
   <path
     d="M245 114 C168 114 110 174 110 248 C110 318 176 376 246 418 C254 423 263 423 269 418 L264 115 C258 114 251 114 245 114 Z"
     fill="#15573c"
@@ -14,26 +11,16 @@
     d="M262 115 L259 421 C264 422 269 421 274 416 C334 368 378 308 378 244 C378 172 325 119 262 115 Z"
     fill="#196b4a"
   />
-
-  <!-- Inner cutout circle (cream background so chair is always crisp on any tab theme) -->
   <circle cx="244" cy="242" r="90" fill="#fbf6f0"/>
-
-  <!-- Tilted study chair inside the pin -->
   <g fill="#15573c">
-    <!-- Backrest -->
     <path d="M196 218 C194 207 200 201 212 199 L249 194 C261 192 268 197 270 208 L275 236 C276 242 272 246 266 247 L210 256 C204 257 200 253 199 247 Z"/>
-    <!-- Backrest posts -->
     <path d="M204 251 L215 249 L218 267 L207 269 Z"/>
     <path d="M260 242 L271 240 L274 258 L263 260 Z"/>
-    <!-- Seat pan -->
     <path d="M205 268 C206 263 212 260 222 258 L278 252 C296 250 310 254 313 264 C315 271 310 278 298 281 L248 290 C226 294 209 289 205 278 Z"/>
-    <!-- Chair legs extending to cutout edge -->
     <path d="M210 280 L221 282 L212 329 L201 325 Z"/>
     <path d="M248 286 L260 284 L264 332 L252 333 Z"/>
     <path d="M297 276 L308 272 L320 313 L309 318 Z"/>
   </g>
-
-  <!-- Two golden sparkles at top right -->
   <path
     d="M300 54 C300 46 318 45 322 54 C326 64 318 96 310 102 C303 107 298 96 299 78 Z"
     fill="#eab13c"
