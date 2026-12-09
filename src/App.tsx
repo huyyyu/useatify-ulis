@@ -1,4 +1,18 @@
 import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import { initializeApp, getApps } from 'firebase/app';
+import {
+  getAuth,
+  signInAnonymously,
+  signInWithCustomToken,
+  onAuthStateChanged
+} from 'firebase/auth';
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  onSnapshot
+} from 'firebase/firestore';
 import {
   MapPin,
   Clock,
@@ -43,6 +57,7 @@ import {
   EASE_SMOOTH,
   EASE_SNAPPY,
   SPRING_TAB,
+  SPRING_GENTLE,
   VIEW_TRANSITION,
   SUBVIEW_TRANSITION,
   STAGGER_CONTAINER,
@@ -50,14 +65,22 @@ import {
   AnimatedNumber,
   SmoothOccupancyBar,
   SmoothCollapse,
-  AnimatedNotice,
-  CountdownTimer
+  AnimatedNotice
 } from './components/MotionPrimitives';
 
+declare global {
+  interface Window {
+    __app_id?: string;
+    __firebase_config?: any;
+    __initial_auth_token?: string;
+  }
+}
+
 // ============================================================================
-// 1. PERSISTENT STORAGE & CLOUD SYNC CONFIGURATION
+// 1. PERSISTENT STORAGE & CLOUD SYNC CONFIGURATION (NEVER LOSES DATA ON RELOAD)
 // ============================================================================
 const LOCAL_STORAGE_KEY = 'useatify_ulis_permanent_store_v6';
+const LEGACY_V5_KEY = 'useatify_ulis_permanent_store_v5';
 const IDB_NAME = 'useatify_ulis_permanent_idb';
 const IDB_STORE = 'app_state_store';
 const IDB_KEY = 'main_state_v6';
@@ -66,12 +89,46 @@ const IDB_KEY = 'main_state_v6';
 const FOUR_YEARS_MS = 4 * 365 * 24 * 60 * 60 * 1000; // 4 năm (1,460 ngày)
 const TEMP_CODE_TTL_MS = 2 * 60 * 60 * 1000; // 2 tiếng (7,200,000 ms)
 
+// Clean up older legacy keys to keep browser 5MB localStorage quota free
+try {
+  const oldKeys = [
+    'useatify_ulis_prod_v2',
+    'useatify_ulis_permanent_store_v1',
+    'useatify_ulis_permanent_store_v2',
+    'useatify_ulis_permanent_store_v3',
+    'useatify_ulis_permanent_store_v4'
+  ];
+  oldKeys.forEach((k) => localStorage.removeItem(k));
+} catch (e) {}
+
 // Firebase Realtime Database REST Endpoints (Project: huyhoathihackathon)
 const RTDB_BASE_URLS = [
   'https://huyhoathihackathon-default-rtdb.asia-southeast1.firebasedatabase.app/useatify_v5',
   'https://huyhoathihackathon-default-rtdb.firebaseio.com/useatify_v5'
 ];
 const RTDB_ENDPOINTS = RTDB_BASE_URLS.map((base) => `${base}.json`);
+
+let app: any = null;
+let auth: any = null;
+let db: any = null;
+const appId =
+  typeof window !== 'undefined' && typeof window.__app_id !== 'undefined'
+    ? window.__app_id
+    : 'useatify-ulis-homies-v5';
+
+try {
+  if (typeof window !== 'undefined' && window.__firebase_config) {
+    const firebaseConfig =
+      typeof window.__firebase_config === 'string'
+        ? JSON.parse(window.__firebase_config)
+        : window.__firebase_config;
+    app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
+    auth = getAuth(app);
+    db = getFirestore(app);
+  }
+} catch (error) {
+  console.error('Firebase initialization error:', error);
+}
 
 // ============================================================================
 // 2. INITIAL REAL-WORLD ULIS DATA (4 HOMIES BRANCHES + 5 ACCOUNTS)
@@ -260,7 +317,7 @@ const WHY_CHOOSE_ITEMS = [
 ];
 
 // ============================================================================
-// 3. HELPER FUNCTIONS (TRAFFIC LIGHT, STORAGE & 6-DIGIT GENERATOR)
+// 3. HELPER FUNCTIONS (TRAFFIC LIGHT, STORAGE, BARCODE & 6-DIGIT GENERATOR)
 // ============================================================================
 function getCurrentTimeHHMM() {
   const now = new Date();
@@ -278,6 +335,7 @@ function getCurrentDateTimeStr() {
   return `${hhmm} • ${dd}/${mm}/${yyyy}`;
 }
 
+
 function formatCountdownMMSS(expiresAtMs?: number | null, nowMs = Date.now()) {
   if (!expiresAtMs) return '00:00:00';
   const remainingSec = Math.max(0, Math.ceil((expiresAtMs - nowMs) / 1000));
@@ -290,19 +348,18 @@ function formatCountdownMMSS(expiresAtMs?: number | null, nowMs = Date.now()) {
 function loadPersistedState() {
   try {
     const rawV6 = localStorage.getItem(LOCAL_STORAGE_KEY);
-    return rawV6 ? JSON.parse(rawV6) : null;
-  } catch {
+    if (rawV6) return JSON.parse(rawV6);
+    const rawV5 = localStorage.getItem(LEGACY_V5_KEY);
+    if (rawV5) return JSON.parse(rawV5);
+    return null;
+  } catch (e) {
     return null;
   }
 }
 
-let cachedIdbPromise: Promise<IDBDatabase> | null = null;
-
 function openPermanentIDB(): Promise<IDBDatabase> {
-  if (cachedIdbPromise) return cachedIdbPromise;
-  cachedIdbPromise = new Promise((resolve, reject) => {
+  return new Promise((resolve, reject) => {
     if (typeof indexedDB === 'undefined') {
-      cachedIdbPromise = null;
       reject(new Error('IndexedDB not supported'));
       return;
     }
@@ -314,12 +371,8 @@ function openPermanentIDB(): Promise<IDBDatabase> {
       }
     };
     req.onsuccess = () => resolve(req.result);
-    req.onerror = () => {
-      cachedIdbPromise = null;
-      reject(req.error);
-    };
+    req.onerror = () => reject(req.error);
   });
-  return cachedIdbPromise;
 }
 
 async function saveToIndexedDB(stateObj: any) {
@@ -331,7 +384,7 @@ async function saveToIndexedDB(stateObj: any) {
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });
-  } catch {}
+  } catch (e) {}
 }
 
 async function loadFromIndexedDB(): Promise<any> {
@@ -343,41 +396,25 @@ async function loadFromIndexedDB(): Promise<any> {
       req.onsuccess = () => resolve(req.result || null);
       req.onerror = () => reject(req.error);
     });
-  } catch {
+  } catch (e) {
     return null;
   }
 }
 
-let pendingPersistTimer: number | null = null;
-
-function savePersistedStateNow(stateObj: any) {
-  if (pendingPersistTimer !== null) {
-    window.clearTimeout(pendingPersistTimer);
-    pendingPersistTimer = null;
-  }
+function savePersistedState(stateObj: any) {
   saveToIndexedDB(stateObj);
   try {
     localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(stateObj));
-  } catch {
+  } catch (e) {
     try {
       Object.keys(localStorage).forEach((k) => {
-        if (k !== LOCAL_STORAGE_KEY && !k.startsWith('useatify_active_student_') && k !== 'useatify_staff_sidebar_pinned') {
-          localStorage.removeItem(k);
-        }
+        if (k !== LOCAL_STORAGE_KEY) localStorage.removeItem(k);
       });
       localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(stateObj));
-    } catch {}
+    } catch (err) {
+      console.warn('LocalStorage quota reached; state is safely stored in IndexedDB & Cloud.');
+    }
   }
-}
-
-function schedulePersistState(stateObj: any, delayMs = 450) {
-  if (pendingPersistTimer !== null) {
-    window.clearTimeout(pendingPersistTimer);
-  }
-  pendingPersistTimer = window.setTimeout(() => {
-    pendingPersistTimer = null;
-    savePersistedStateNow(stateObj);
-  }, delayMs);
 }
 
 function normalizeArray(val: any): any[] {
@@ -405,30 +442,6 @@ function mergeArrayById(localArr: any = [], cloudArr: any = [], deletedIdsList: 
     }
   });
   return Array.from(map.values()).sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
-}
-
-// Fast O(n) check comparing record identity & revision metadata without serializing megabytes of base64 photos
-function areRecordArraysEqual(a: any[], b: any[]): boolean {
-  if (a === b) return true;
-  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-  for (let i = 0; i < a.length; i++) {
-    const x = a[i];
-    const y = b[i];
-    if (x === y) continue;
-    if (
-      !x ||
-      !y ||
-      x.id !== y.id ||
-      (x.updatedAtMs || 0) !== (y.updatedAtMs || 0) ||
-      x.status !== y.status ||
-      x.code !== y.code ||
-      x.passwordResetStatus !== y.passwordResetStatus ||
-      x.password !== y.password
-    ) {
-      return false;
-    }
-  }
-  return true;
 }
 
 // Generate a strictly unique 6-digit temporary code not used by any currently active request
@@ -653,26 +666,21 @@ function getSeatStatusInfo(used: number, total: number) {
 // ============================================================================
 const USEATIFY_LOGO_SRC = '/useatify-logo.png';
 
-const UseatifyBrandLogo = React.memo(function UseatifyBrandLogo({
-  className = 'h-12 sm:h-14 w-auto'
-}: {
-  className?: string;
-}) {
+function UseatifyBrandLogo({ className = 'h-12 sm:h-14 w-auto' }: { className?: string }) {
   return (
     <img
       src={USEATIFY_LOGO_SRC}
       alt="USEATIFY"
       width={443}
       height={128}
-      decoding="async"
       draggable={false}
       className={`${className} select-none shrink-0 block object-contain`}
     />
   );
-});
+}
 
 // Live WebRTC Camera Capture Modal (For Student Portrait Photo)
-const LiveCameraModal = React.memo(function LiveCameraModal({
+function LiveCameraModal({
   onClose,
   onCapture
 }: {
@@ -852,9 +860,9 @@ const LiveCameraModal = React.memo(function LiveCameraModal({
       </motion.div>
     </motion.div>
   );
-});
+}
 
-const BranchVisualBanner = React.memo(function BranchVisualBanner({
+function BranchVisualBanner({
   branch,
   isBestChoice,
   avgRating,
@@ -871,8 +879,6 @@ const BranchVisualBanner = React.memo(function BranchVisualBanner({
         <img
           src={branch.coverImg}
           alt={branch.name}
-          loading="lazy"
-          decoding="async"
           referrerPolicy="no-referrer"
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
@@ -904,7 +910,7 @@ const BranchVisualBanner = React.memo(function BranchVisualBanner({
 
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-1.5 p-3 sm:p-4">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-black/55 text-white border border-white/15 whitespace-nowrap">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-black/45 text-white backdrop-blur-xs border border-white/15 whitespace-nowrap">
             Khu {branch.code}
           </span>
           {reviewCount > 0 && (
@@ -933,29 +939,23 @@ const BranchVisualBanner = React.memo(function BranchVisualBanner({
         <div className="min-w-0 flex-1">
           <h3 className="text-base sm:text-lg font-bold text-white tracking-tight flex flex-wrap items-center gap-2">
             <span className="truncate">{branch.name}</span>
-            <span className="text-[11px] font-mono font-semibold text-emerald-100 bg-white/20 px-2 py-0.5 rounded whitespace-nowrap shrink-0">
+            <span className="text-[11px] font-mono font-semibold text-emerald-100 bg-white/15 backdrop-blur-xs px-2 py-0.5 rounded whitespace-nowrap shrink-0">
               {branch.total} chỗ
             </span>
           </h3>
           <p className="text-[11px] text-slate-200/90 line-clamp-1 mt-0.5">{branch.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-1 text-[11px] font-mono text-slate-100 bg-black/55 px-2 py-0.5 rounded border border-white/10 shrink-0 whitespace-nowrap">
+        <div className="flex items-center gap-1 text-[11px] font-mono text-slate-100 bg-black/45 backdrop-blur-xs px-2 py-0.5 rounded border border-white/10 shrink-0 whitespace-nowrap">
           <Clock className="w-3 h-3 text-emerald-300 shrink-0" />
           <span>{branch.updatedAt}</span>
         </div>
       </div>
     </div>
   );
-});
+}
 
-const StarRatingDisplay = React.memo(function StarRatingDisplay({
-  rating,
-  size = 'w-4 h-4'
-}: {
-  rating: number;
-  size?: string;
-}) {
+function StarRatingDisplay({ rating, size = 'w-4 h-4' }: { rating: number; size?: string }) {
   return (
     <div className="inline-flex items-center gap-0.5">
       {[1, 2, 3, 4, 5].map((star) => (
@@ -968,7 +968,7 @@ const StarRatingDisplay = React.memo(function StarRatingDisplay({
       ))}
     </div>
   );
-});
+}
 
 // ============================================================================
 // 5. MAIN APPLICATION COMPONENT & ERROR BOUNDARY
@@ -1028,6 +1028,9 @@ function UseatifyMainApp() {
       localStorage.setItem('useatify_staff_sidebar_pinned', String(isStaffSidebarPinned));
     } catch {}
   }, [isStaffSidebarPinned]);
+
+  // 1-Second Live Clock for 2-Hour Code Countdown & Lifecycle Checks
+  const [nowTick, setNowTick] = useState(() => Date.now());
 
   // 1. Branches State (4 ULIS Homies)
   const [branchesMap, setBranchesMap] = useState<Record<string, any>>(() => {
@@ -1102,7 +1105,10 @@ function UseatifyMainApp() {
   );
 
   // Cloud Sync State
-  const [lastSyncedTime, setLastSyncedTime] = useState(getCurrentTimeHHMM);
+  const [activeAuth] = useState(auth);
+  const [activeDb] = useState(db);
+  const [user, setUser] = useState<any>(null);
+  const [lastSyncedTime, setLastSyncedTime] = useState(getCurrentTimeHHMM());
 
   const [contactWidgetOpen, setContactWidgetOpen] = useState(false);
   const [lightboxPhoto, setLightboxPhoto] = useState<{ src: string; caption: string } | null>(null);
@@ -1237,9 +1243,6 @@ function UseatifyMainApp() {
   } | null>(null);
   const broadcastChannelRef = useRef<BroadcastChannel | null>(null);
   const lastLocalWriteMsRef = useRef(0);
-  const pullInFlightRef = useRef(false);
-  const workingRtdbIndexRef = useRef(0);
-  const hasHydratedPersistRef = useRef(false);
   const latestStateRef = useRef({
     branchesMap,
     accountsMap,
@@ -1352,13 +1355,9 @@ function UseatifyMainApp() {
     };
   }, []);
 
-  // Debounced persistence to LocalStorage & IndexedDB (skips redundant initial boot write)
+  // Save every state change to LocalStorage & IndexedDB
   useEffect(() => {
-    if (!hasHydratedPersistRef.current) {
-      hasHydratedPersistRef.current = true;
-      return;
-    }
-    schedulePersistState({
+    savePersistedState({
       branchesMap,
       accountsMap,
       siteConfig,
@@ -1380,30 +1379,14 @@ function UseatifyMainApp() {
     deletedIds
   ]);
 
-  // Flush any pending local write if the user reloads or leaves the page
-  useEffect(() => {
-    const flushPending = () => {
-      if (pendingPersistTimer !== null) {
-        savePersistedStateNow({
-          ...latestStateRef.current,
-          savedAtMs: Date.now()
-        });
-      }
-    };
-    window.addEventListener('pagehide', flushPending);
-    return () => window.removeEventListener('pagehide', flushPending);
-  }, []);
-
   // --------------------------------------------------------------------------
-  // CLOUD SYNC ENGINE: FIREBASE REALTIME DB REST + BROADCAST CHANNEL
+  // CLOUD SYNC ENGINE: FIREBASE REALTIME DB REST + FIRESTORE + BROADCAST
   // --------------------------------------------------------------------------
   const pushToRealtimeDatabase = useCallback(
     async (patchPayload: any, specificBranchId: string | null = null) => {
-      const startIdx = workingRtdbIndexRef.current;
-      for (let step = 0; step < RTDB_ENDPOINTS.length; step++) {
-        const idx = (startIdx + step) % RTDB_ENDPOINTS.length;
-        const url = RTDB_ENDPOINTS[idx];
-        const baseUrl = RTDB_BASE_URLS[idx];
+      for (let i = 0; i < RTDB_ENDPOINTS.length; i++) {
+        const url = RTDB_ENDPOINTS[i];
+        const baseUrl = RTDB_BASE_URLS[i];
         try {
           if (specificBranchId && patchPayload.branchesMap?.[specificBranchId]) {
             await fetch(`${baseUrl}/branchesMap/${specificBranchId}.json`, {
@@ -1418,30 +1401,34 @@ function UseatifyMainApp() {
             body: JSON.stringify(patchPayload)
           });
           if (res.ok) {
-            workingRtdbIndexRef.current = idx;
-            const hhmm = getCurrentTimeHHMM();
-            setLastSyncedTime((prev) => (prev === hhmm ? prev : hhmm));
+            setLastSyncedTime(getCurrentTimeHHMM());
             break;
           }
-        } catch {}
+        } catch (e) {}
       }
     },
     []
   );
 
   // --------------------------------------------------------------------------
-  // CLEANUP EXPIRED DATA FUNCTION (BACKGROUND LIFECYCLE & 2-HOUR ENTRY CODES)
+  // CLEANUP EXPIRED DATA FUNCTION (BACKGROUND LIFECYCLE & 2-MINUTE ENTRY CODES)
   // Never auto-logs out the active student on reload
   // --------------------------------------------------------------------------
   const cleanupExpiredData = useCallback(() => {
     const now = Date.now();
-    const cur = latestStateRef.current;
+    setNowTick(now);
 
-    // 1. Check for expired 2-hour temporary entry codes
+    const cur = latestStateRef.current;
+    let newlyDeletedIds: string[] = [];
+
+    // 1. Check for expired 2-minute temporary entry codes (Date.now() > passExpiresAt / codeExpiresAtMs)
     const expiredRequests = (cur.entryRequests || []).filter((req) => {
       if (!req) return false;
       const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
-      return Boolean(req.status === 'approved' && exp && now >= exp);
+      if (req.status === 'approved' && exp && now >= exp) {
+        return true;
+      }
+      return false;
     });
 
     // 2. Background lifecycle check (silent 3-day auto-delete for unapproved accounts & 4-year lifecycle)
@@ -1477,22 +1464,27 @@ function UseatifyMainApp() {
       expiredAccounts.length > 0 ||
       expiredCompletedSuggestions.length > 0
     ) {
-      const newlyDeletedIds = [
+      newlyDeletedIds = [
         ...expiredRequests.map((r) => r.id),
         ...expiredAccounts.map((a) => a.id),
         ...expiredCompletedSuggestions.map((s) => s.id)
       ];
-      const deletedLookup = new Set(newlyDeletedIds);
       const nextDeleted = Array.from(new Set([...(cur.deletedIds || []), ...newlyDeletedIds]));
-      const nextEntryRequests = (cur.entryRequests || []).filter((r) => !deletedLookup.has(r.id));
-      const nextStudentAccounts = (cur.studentAccounts || []).filter((a) => !deletedLookup.has(a.id));
-      const nextSuggestions = (cur.suggestions || []).filter((s) => !deletedLookup.has(s.id));
+      const nextEntryRequests = (cur.entryRequests || []).filter(
+        (r) => !newlyDeletedIds.includes(r.id)
+      );
+      const nextStudentAccounts = (cur.studentAccounts || []).filter(
+        (a) => !newlyDeletedIds.includes(a.id)
+      );
+      const nextSuggestions = (cur.suggestions || []).filter(
+        (s) => !newlyDeletedIds.includes(s.id)
+      );
 
       setDeletedIds(nextDeleted);
       if (expiredRequests.length > 0) setEntryRequests(nextEntryRequests);
       if (expiredAccounts.length > 0) {
         setStudentAccounts(nextStudentAccounts);
-        if (loggedInStudentId && deletedLookup.has(loggedInStudentId)) {
+        if (loggedInStudentId && newlyDeletedIds.includes(loggedInStudentId)) {
           setLoggedInStudentId(null);
           setPersistedStudentBackup(null);
           try {
@@ -1515,172 +1507,271 @@ function UseatifyMainApp() {
     }
   }, [loggedInStudentId, pushToRealtimeDatabase]);
 
-  // Run lifecycle cleanup on boot and every 30s in the background (skipping hidden tabs)
+  // Run cleanup on initialization, every 1s for responsive UI countdown & 60s background sweep
   useEffect(() => {
     cleanupExpiredData();
-    const interval = window.setInterval(() => {
-      if (!document.hidden) cleanupExpiredData();
-    }, 30000);
-    return () => window.clearInterval(interval);
+    const oneSecInterval = setInterval(cleanupExpiredData, 1000);
+    const sixtySecInterval = setInterval(cleanupExpiredData, 60000);
+    return () => {
+      clearInterval(oneSecInterval);
+      clearInterval(sixtySecInterval);
+    };
   }, [cleanupExpiredData]);
 
   const pullFromRealtimeDatabase = useCallback(async () => {
-    if (pullInFlightRef.current) return;
     if (Date.now() - lastLocalWriteMsRef.current < 3200) return;
 
-    pullInFlightRef.current = true;
-    try {
-      const startIdx = workingRtdbIndexRef.current;
-      for (let step = 0; step < RTDB_ENDPOINTS.length; step++) {
-        const idx = (startIdx + step) % RTDB_ENDPOINTS.length;
-        const url = RTDB_ENDPOINTS[idx];
-        try {
-          const res = await fetch(url, { method: 'GET', cache: 'no-store' });
-          if (!res.ok) continue;
-          const cloud = await res.json();
-          if (!cloud || typeof cloud !== 'object' || cloud.error) continue;
+    for (const url of RTDB_ENDPOINTS) {
+      try {
+        const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+        if (!res.ok) continue;
+        const cloud = await res.json();
+        if (!cloud || typeof cloud !== 'object' || cloud.error) continue;
 
-          workingRtdbIndexRef.current = idx;
-          if (Date.now() - lastLocalWriteMsRef.current < 3200) return;
+        if (Date.now() - lastLocalWriteMsRef.current < 3200) return;
 
-          const hhmm = getCurrentTimeHHMM();
-          setLastSyncedTime((prev) => (prev === hhmm ? prev : hhmm));
-          const now = Date.now();
+        setLastSyncedTime(getCurrentTimeHHMM());
+        const now = Date.now();
 
-          const currentDeleted = latestStateRef.current.deletedIds || [];
-          const mergedDeleted = Array.from(
-            new Set([...currentDeleted, ...(cloud.deletedIds || [])])
-          );
-          if (mergedDeleted.length !== currentDeleted.length) {
-            setDeletedIds(mergedDeleted);
-          }
+        const currentDeleted = latestStateRef.current.deletedIds || [];
+        const mergedDeleted = Array.from(
+          new Set([...currentDeleted, ...(cloud.deletedIds || [])])
+        );
+        if (mergedDeleted.length !== currentDeleted.length) {
+          setDeletedIds(mergedDeleted);
+        }
 
-          // 1. Merge Branches
-          if (cloud.branchesMap && typeof cloud.branchesMap === 'object') {
-            setBranchesMap((prev) => {
-              let changed = false;
-              const next = { ...prev };
-              INITIAL_BRANCHES.forEach((meta) => {
-                const cBranch = cloud.branchesMap[meta.id];
-                const lBranch = prev[meta.id];
-                if (cBranch && lBranch && (cBranch.updatedAtMs || 0) > (lBranch.updatedAtMs || 0)) {
-                  next[meta.id] = {
-                    ...lBranch,
-                    used: Math.min(meta.total, Math.max(0, Number(cBranch.used ?? lBranch.used))),
-                    updatedAt: cBranch.updatedAt || lBranch.updatedAt,
-                    coverImg: cBranch.coverImg !== undefined ? cBranch.coverImg : lBranch.coverImg,
-                    updatedAtMs: cBranch.updatedAtMs
-                  };
-                  changed = true;
-                }
-              });
-              return changed ? next : prev;
-            });
-          }
-
-          // 2. Merge Staff Accounts
-          if (cloud.accountsMap && typeof cloud.accountsMap === 'object') {
-            setAccountsMap((prev) => {
-              let changed = false;
-              const next = { ...prev };
-              Object.keys(INITIAL_ACCOUNTS).forEach((accId) => {
-                const cAcc = cloud.accountsMap[accId];
-                const lAcc = prev[accId];
-                if (cAcc && lAcc && (cAcc.updatedAtMs || 0) > (lAcc.updatedAtMs || 0)) {
-                  next[accId] = {
-                    ...lAcc,
-                    ...cAcc,
-                    id: INITIAL_ACCOUNTS[accId].id,
-                    role: INITIAL_ACCOUNTS[accId].role,
-                    roleBadge: INITIAL_ACCOUNTS[accId].roleBadge,
-                    primaryBranch: INITIAL_ACCOUNTS[accId].primaryBranch,
-                    allowedBranches: [...INITIAL_ACCOUNTS[accId].allowedBranches]
-                  };
-                  changed = true;
-                }
-              });
-              return changed ? next : prev;
-            });
-          }
-
-          // 2b. Merge SiteConfig
-          if (cloud.siteConfig && typeof cloud.siteConfig === 'object') {
-            setSiteConfig((prev: any) => {
-              const pMs = prev?.updatedAtMs || 0;
-              const cMs = cloud.siteConfig?.updatedAtMs || 0;
-              if (cMs > pMs) {
-                return { ...INITIAL_SITE_CONFIG, ...prev, ...cloud.siteConfig };
+        // 1. Merge Branches
+        if (cloud.branchesMap && typeof cloud.branchesMap === 'object') {
+          setBranchesMap((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            INITIAL_BRANCHES.forEach((meta) => {
+              const cBranch = cloud.branchesMap[meta.id];
+              const lBranch = prev[meta.id];
+              if (cBranch && lBranch && (cBranch.updatedAtMs || 0) > (lBranch.updatedAtMs || 0)) {
+                next[meta.id] = {
+                  ...lBranch,
+                  used: Math.min(meta.total, Math.max(0, Number(cBranch.used ?? lBranch.used))),
+                  updatedAt: cBranch.updatedAt || lBranch.updatedAt,
+                  coverImg: cBranch.coverImg !== undefined ? cBranch.coverImg : lBranch.coverImg,
+                  updatedAtMs: cBranch.updatedAtMs
+                };
+                changed = true;
               }
-              return prev;
             });
-          }
+            return changed ? next : prev;
+          });
+        }
 
-          // 3. Merge Reviews & Suggestions (fast metadata diff instead of JSON.stringify)
-          if (cloud.reviews) {
-            setReviews((prev) => {
-              const merged = mergeArrayById(prev, cloud.reviews, mergedDeleted);
-              return areRecordArraysEqual(merged, prev) ? prev : merged;
+        // 2. Merge Staff Accounts
+        if (cloud.accountsMap && typeof cloud.accountsMap === 'object') {
+          setAccountsMap((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            Object.keys(INITIAL_ACCOUNTS).forEach((accId) => {
+              const cAcc = cloud.accountsMap[accId];
+              const lAcc = prev[accId];
+              if (cAcc && lAcc && (cAcc.updatedAtMs || 0) > (lAcc.updatedAtMs || 0)) {
+                next[accId] = {
+                  ...lAcc,
+                  ...cAcc,
+                  id: INITIAL_ACCOUNTS[accId].id,
+                  role: INITIAL_ACCOUNTS[accId].role,
+                  roleBadge: INITIAL_ACCOUNTS[accId].roleBadge,
+                  primaryBranch: INITIAL_ACCOUNTS[accId].primaryBranch,
+                  allowedBranches: [...INITIAL_ACCOUNTS[accId].allowedBranches]
+                };
+                changed = true;
+              }
             });
-          }
-          if (cloud.suggestions) {
-            setSuggestions((prev) => {
-              const merged = mergeArrayById(prev, cloud.suggestions, mergedDeleted);
-              return areRecordArraysEqual(merged, prev) ? prev : merged;
-            });
-          }
+            return changed ? next : prev;
+          });
+        }
 
-          // 4. Merge Student Accounts
-          if (cloud.studentAccounts) {
-            setStudentAccounts((prev) => {
-              const merged = mergeArrayById(prev, cloud.studentAccounts, mergedDeleted);
-              return areRecordArraysEqual(merged, prev) ? prev : merged;
-            });
-          }
+        // 2b. Merge SiteConfig
+        if (cloud.siteConfig && typeof cloud.siteConfig === 'object') {
+          setSiteConfig((prev: any) => {
+            const pMs = prev?.updatedAtMs || 0;
+            const cMs = cloud.siteConfig?.updatedAtMs || 0;
+            if (cMs > pMs) {
+              return { ...INITIAL_SITE_CONFIG, ...prev, ...cloud.siteConfig };
+            }
+            return prev;
+          });
+        }
 
-          // 5. Merge Temporary Entry Requests (filtering out expired 2-hour codes)
-          if (cloud.entryRequests) {
-            setEntryRequests((prev) => {
-              const merged = mergeArrayById(prev, cloud.entryRequests, mergedDeleted).filter(
-                (req) => {
-                  if (!req) return false;
-                  const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
-                  return !(req.status === 'approved' && exp && now >= exp);
-                }
-              );
-              return areRecordArraysEqual(merged, prev) ? prev : merged;
-            });
-          }
-          break;
-        } catch {}
-      }
-    } finally {
-      pullInFlightRef.current = false;
+        // 3. Merge Reviews & Suggestions
+        if (cloud.reviews) {
+          setReviews((prev) => {
+            const merged = mergeArrayById(prev, cloud.reviews, mergedDeleted);
+            return JSON.stringify(merged) !== JSON.stringify(prev) ? merged : prev;
+          });
+        }
+        if (cloud.suggestions) {
+          setSuggestions((prev) => {
+            const merged = mergeArrayById(prev, cloud.suggestions, mergedDeleted);
+            return JSON.stringify(merged) !== JSON.stringify(prev) ? merged : prev;
+          });
+        }
+
+        // 4. Merge Student Accounts
+        if (cloud.studentAccounts) {
+          setStudentAccounts((prev) => {
+            const merged = mergeArrayById(prev, cloud.studentAccounts, mergedDeleted);
+            return JSON.stringify(merged) !== JSON.stringify(prev) ? merged : prev;
+          });
+        }
+
+        // 5. Merge Temporary Entry Requests (filtering out expired 2-min codes)
+        if (cloud.entryRequests) {
+          setEntryRequests((prev) => {
+            const merged = mergeArrayById(prev, cloud.entryRequests, mergedDeleted).filter(
+              (req) => {
+                if (!req) return false;
+                const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
+                return !(req.status === 'approved' && exp && now >= exp);
+              }
+            );
+            return JSON.stringify(merged) !== JSON.stringify(prev) ? merged : prev;
+          });
+        }
+        break;
+      } catch (e) {}
     }
   }, []);
 
-  // Adaptive RTDB polling: 4.5s on active Student Pass / Staff views, 10s on Guest; pauses when tab is hidden
-  const needsFastSync =
-    (activeTab === 'student_pass' &&
-      (Boolean(loggedInStudentId) || studentAuthMode === 'forgot_password')) ||
-    (activeTab === 'staff' && Boolean(loggedInAccountId));
-
+  // Poll every 2.5 seconds so 6-digit temporary entry codes sync rapidly across devices
   useEffect(() => {
     pullFromRealtimeDatabase();
-    const intervalMs = needsFastSync ? 4500 : 10000;
-    const interval = window.setInterval(() => {
-      if (!document.hidden) pullFromRealtimeDatabase();
-    }, intervalMs);
-    const onFocusOrVisible = () => {
-      if (!document.hidden) pullFromRealtimeDatabase();
-    };
-    window.addEventListener('focus', onFocusOrVisible);
-    document.addEventListener('visibilitychange', onFocusOrVisible);
+    const interval = setInterval(pullFromRealtimeDatabase, 2500);
+    const onFocus = () => pullFromRealtimeDatabase();
+    window.addEventListener('focus', onFocus);
     return () => {
-      window.clearInterval(interval);
-      window.removeEventListener('focus', onFocusOrVisible);
-      document.removeEventListener('visibilitychange', onFocusOrVisible);
+      clearInterval(interval);
+      window.removeEventListener('focus', onFocus);
     };
-  }, [pullFromRealtimeDatabase, needsFastSync]);
+  }, [pullFromRealtimeDatabase]);
+
+  // Firebase Auth & Firestore Listeners
+  useEffect(() => {
+    if (!activeAuth) return;
+    let isMounted = true;
+    const initAuth = async () => {
+      try {
+        if (typeof window !== 'undefined' && window.__initial_auth_token) {
+          try {
+            await signInWithCustomToken(activeAuth, window.__initial_auth_token);
+          } catch {
+            await signInAnonymously(activeAuth);
+          }
+        } else {
+          await signInAnonymously(activeAuth);
+        }
+      } catch (e) {}
+    };
+    initAuth();
+    const unsubscribe = onAuthStateChanged(activeAuth, (u) => {
+      if (isMounted && u) setUser(u);
+    });
+    return () => {
+      isMounted = false;
+      unsubscribe();
+    };
+  }, [activeAuth]);
+
+  useEffect(() => {
+    if (!user || !activeDb) return;
+    const stateDocRef = doc(activeDb, 'artifacts', appId, 'public', 'data', 'sync_store', 'main');
+    const unsub = onSnapshot(
+      stateDocRef,
+      (snap) => {
+        if (!snap.exists()) return;
+        if (Date.now() - lastLocalWriteMsRef.current < 3000) return;
+        const cloud = snap.data();
+        if (!cloud) return;
+        const now = Date.now();
+        setLastSyncedTime(getCurrentTimeHHMM());
+        const currentDeleted = latestStateRef.current.deletedIds || [];
+        const mergedDeleted = Array.from(
+          new Set([...currentDeleted, ...(cloud.deletedIds || [])])
+        );
+        if (mergedDeleted.length !== currentDeleted.length) {
+          setDeletedIds(mergedDeleted);
+        }
+        if (cloud.branchesMap) {
+          setBranchesMap((prev) => {
+            let changed = false;
+            const next = { ...prev };
+            INITIAL_BRANCHES.forEach((meta) => {
+              const cB = cloud.branchesMap[meta.id];
+              const lB = prev[meta.id];
+              if (cB && lB && (cB.updatedAtMs || 0) > (lB.updatedAtMs || 0)) {
+                next[meta.id] = {
+                  ...lB,
+                  ...cB,
+                  coverImg: cB.coverImg !== undefined ? cB.coverImg : lB.coverImg
+                };
+                changed = true;
+              }
+            });
+            return changed ? next : prev;
+          });
+        }
+        if (Array.isArray(cloud.studentAccounts)) {
+          setStudentAccounts((prev) => {
+            const merged = mergeArrayById(prev, cloud.studentAccounts, mergedDeleted);
+            return JSON.stringify(merged) !== JSON.stringify(prev) ? merged : prev;
+          });
+        }
+        if (Array.isArray(cloud.entryRequests)) {
+          setEntryRequests((prev) => {
+            const merged = mergeArrayById(prev, cloud.entryRequests, mergedDeleted).filter(
+              (req) => {
+                const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
+                return !(req.status === 'approved' && exp && now >= exp);
+              }
+            );
+            return JSON.stringify(merged) !== JSON.stringify(prev) ? merged : prev;
+          });
+        }
+      },
+      () => {}
+    );
+    return () => unsub();
+  }, [user, activeDb]);
+
+  useEffect(() => {
+    if (!user || !activeDb) return;
+    const colRef = collection(activeDb, 'artifacts', appId, 'public', 'data', 'branches_v5');
+    const unsub = onSnapshot(
+      colRef,
+      (snap) => {
+        if (Date.now() - lastLocalWriteMsRef.current < 3000) return;
+        setBranchesMap((prev) => {
+          let changed = false;
+          const next = { ...prev };
+          snap.forEach((docSnap) => {
+            const cB = docSnap.data();
+            const lB = prev[docSnap.id];
+            if (cB && lB && (cB.updatedAtMs || 0) > (lB.updatedAtMs || 0)) {
+              next[docSnap.id] = {
+                ...lB,
+                used: Math.min(lB.total, Math.max(0, Number(cB.used ?? lB.used))),
+                updatedAt: cB.updatedAt || lB.updatedAt,
+                coverImg: cB.coverImg !== undefined ? cB.coverImg : lB.coverImg,
+                updatedAtMs: cB.updatedAtMs
+              };
+              changed = true;
+            }
+          });
+          return changed ? next : prev;
+        });
+      },
+      () => {}
+    );
+    return () => unsub();
+  }, [user, activeDb]);
 
   // Same-browser tab BroadcastChannel sync
   useEffect(() => {
@@ -1720,15 +1811,42 @@ function UseatifyMainApp() {
       updatedAtMs: Date.now()
     };
 
-    schedulePersistState(payload, 150);
+    savePersistedState(payload);
 
     if (broadcastChannelRef.current) {
       try {
         broadcastChannelRef.current.postMessage({ type: 'FULL_SYNC', payload });
-      } catch {}
+      } catch (e) {}
     }
 
     await pushToRealtimeDatabase(payload, specificBranchId);
+
+    if (user && activeDb) {
+      try {
+        if (specificBranchId && payload.branchesMap?.[specificBranchId]) {
+          const branchDocRef = doc(
+            activeDb,
+            'artifacts',
+            appId,
+            'public',
+            'data',
+            'branches_v5',
+            specificBranchId
+          );
+          await setDoc(branchDocRef, payload.branchesMap[specificBranchId], { merge: true });
+        }
+        const stateDocRef = doc(
+          activeDb,
+          'artifacts',
+          appId,
+          'public',
+          'data',
+          'sync_store',
+          'main'
+        );
+        await setDoc(stateDocRef, payload, { merge: true });
+      } catch (e) {}
+    }
   };
 
   // --------------------------------------------------------------------------
@@ -1808,22 +1926,6 @@ function UseatifyMainApp() {
     return suggestions.filter((s) => s && activeManagedBranchIds.includes(s.branchId));
   }, [suggestions, currentAccount, activeManagedBranchIds]);
 
-  const { pendingSuggestions, acknowledgedSuggestions, completedSuggestions } = useMemo(() => {
-    const pending: any[] = [];
-    const acknowledged: any[] = [];
-    const completed: any[] = [];
-    for (const s of scopedSuggestions) {
-      if (!s.status || s.status === 'unread' || s.status === 'pending') {
-        pending.push(s);
-      } else if (s.status === 'acknowledged' || s.status === 'resolved') {
-        acknowledged.push(s);
-      } else if (s.status === 'completed') {
-        completed.push(s);
-      }
-    }
-    return { pendingSuggestions: pending, acknowledgedSuggestions: acknowledged, completedSuggestions: completed };
-  }, [scopedSuggestions]);
-
   const unreadSuggestionsCountForCurrentRole = useMemo(() => {
     if (!currentAccount) return 0;
     return suggestions.filter(
@@ -1883,16 +1985,15 @@ function UseatifyMainApp() {
   // Scoped Entry Requests for current Staff's branch(es)
   const scopedEntryRequests = useMemo(() => {
     if (!currentAccount) return [];
-    const now = Date.now();
     return entryRequests.filter((req) => {
       if (!req) return false;
       const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
       return (
         activeManagedBranchIds.includes(req.branchId) &&
-        !(req.status === 'approved' && exp && now >= exp)
+        !(req.status === 'approved' && exp && nowTick >= exp)
       );
     });
-  }, [entryRequests, currentAccount, activeManagedBranchIds]);
+  }, [entryRequests, currentAccount, activeManagedBranchIds, nowTick]);
 
   const pendingEntryRequestsCountForRole = useMemo(() => {
     if (!currentAccount) return 0;
@@ -3016,15 +3117,14 @@ function UseatifyMainApp() {
   // Active entry requests belonging to the currently logged-in student
   const currentStudentEntryRequests = useMemo(() => {
     if (!currentStudent) return [];
-    const now = Date.now();
     return entryRequests.filter((req) => {
       const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
       return (
         req.studentId === currentStudent.id &&
-        !(req.status === 'approved' && exp && now >= exp)
+        !(req.status === 'approved' && exp && nowTick >= exp)
       );
     });
-  }, [currentStudent, entryRequests]);
+  }, [currentStudent, entryRequests, nowTick]);
 
   return (
     <MotionConfig reducedMotion="user">
@@ -3869,14 +3969,15 @@ function UseatifyMainApp() {
                       </motion.div>
                     ) : (
                       <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1 useatify-scroll">
-                        <AnimatePresence>
+                        <AnimatePresence mode="popLayout">
                           {filteredGuestReviews.map((rev) => (
                             <motion.div
+                              layout
                               key={rev.id}
-                              initial={{ opacity: 0, y: 8 }}
+                              initial={{ opacity: 0, y: 10 }}
                               animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, scale: 0.98 }}
-                              transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                              exit={{ opacity: 0, scale: 0.97 }}
+                              transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                               className="p-4 sm:p-5 rounded-2xl bg-[#faf8f4] border border-[#ebe6db] hover:border-[#165b40]/25 transition-colors space-y-2.5"
                             >
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
@@ -3903,8 +4004,6 @@ function UseatifyMainApp() {
                                 <img
                                   src={rev.photo}
                                   alt={rev.author}
-                                  loading="lazy"
-                                  decoding="async"
                                   onClick={() =>
                                     setLightboxPhoto({
                                       src: rev.photo,
@@ -5156,11 +5255,12 @@ function UseatifyMainApp() {
                               const isApproved = req.status === 'approved' && req.code;
                               return (
                                 <motion.div
+                                  layout
                                   key={req.id}
-                                  initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
                                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                                  transition={{ duration: 0.22, ease: EASE_SMOOTH }}
+                                  exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                                  transition={{ duration: 0.24, ease: EASE_SMOOTH }}
                                   className={`p-4 sm:p-5 rounded-2xl border transition-colors ${
                                     isApproved
                                       ? 'bg-slate-900 text-white border-emerald-500 shadow-lg'
@@ -5216,7 +5316,7 @@ function UseatifyMainApp() {
                                         <Timer className="w-4 h-4 shrink-0 text-rose-300" />
                                         <span>
                                           Hiệu lực còn lại:{' '}
-                                          <CountdownTimer expiresAtMs={exp} onExpire={cleanupExpiredData} />
+                                          {formatCountdownMMSS(exp, nowTick)}
                                         </span>
                                       </div>
                                     </motion.div>
@@ -5713,7 +5813,8 @@ function UseatifyMainApp() {
                             const st = getSeatStatusInfo(branch.used, branch.total);
                             const draftCover = branchCoverDrafts[branch.id];
                             return (
-                              <div
+                              <motion.div
+                                layout
                                 key={branch.id}
                                 className="bg-white rounded-2xl border border-[#e6e1d6] p-4 sm:p-6 shadow-xs space-y-5"
                               >
@@ -5908,7 +6009,7 @@ function UseatifyMainApp() {
                                     )}
                                   </div>
                                 </div>
-                              </div>
+                              </motion.div>
                             );
                           })}
                       </motion.div>
@@ -5939,17 +6040,18 @@ function UseatifyMainApp() {
                           </div>
                         ) : (
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            <AnimatePresence>
+                            <AnimatePresence mode="popLayout">
                             {scopedEntryRequests.map((req) => {
                               const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
                               const isApproved = req.status === 'approved' && req.code;
                               return (
                                 <motion.div
+                                  layout
                                   key={req.id}
-                                  initial={{ opacity: 0, y: 8, scale: 0.985 }}
+                                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
                                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  exit={{ opacity: 0, y: -6, scale: 0.97 }}
-                                  transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+                                  exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                                  transition={{ duration: 0.24, ease: EASE_SMOOTH }}
                                   className={`p-5 rounded-2xl border space-y-4 transition-colors ${
                                     isApproved
                                       ? 'bg-slate-900 text-white border-emerald-500 shadow-md'
@@ -5963,8 +6065,6 @@ function UseatifyMainApp() {
                                       <img
                                         src={req.portraitPhoto}
                                         alt={req.studentName}
-                                        loading="lazy"
-                                        decoding="async"
                                         onClick={() =>
                                           setLightboxPhoto({
                                             src: req.portraitPhoto,
@@ -6034,7 +6134,7 @@ function UseatifyMainApp() {
                                         <Timer className="w-3.5 h-3.5 shrink-0 text-rose-300" />
                                         <span>
                                           Còn hiệu lực:{' '}
-                                          <CountdownTimer expiresAtMs={exp} onExpire={cleanupExpiredData} />
+                                          {formatCountdownMMSS(exp, nowTick)}
                                         </span>
                                       </div>
                                     </motion.div>
@@ -6121,14 +6221,15 @@ function UseatifyMainApp() {
                             </div>
 
                             <div className="space-y-3">
-                              <AnimatePresence>
+                              <AnimatePresence mode="popLayout">
                               {pendingPasswordResetStudents.map((stu) => (
                                 <motion.div
+                                  layout
                                   key={`pw_reset_${stu.id}`}
-                                  initial={{ opacity: 0, y: 6 }}
+                                  initial={{ opacity: 0, y: 8 }}
                                   animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: -6 }}
-                                  transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                                  exit={{ opacity: 0, y: -8 }}
+                                  transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                                   className="p-3.5 sm:p-4 rounded-xl bg-white border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                 >
                                   <div className="flex items-center gap-3 min-w-0">
@@ -6136,8 +6237,6 @@ function UseatifyMainApp() {
                                       <img
                                         src={stu.portraitPhoto}
                                         alt={stu.fullName}
-                                        loading="lazy"
-                                        decoding="async"
                                         onClick={() =>
                                           setLightboxPhoto({
                                             src: stu.portraitPhoto,
@@ -6204,7 +6303,7 @@ function UseatifyMainApp() {
                           </div>
                         ) : (
                           <div className="space-y-3">
-                            <AnimatePresence>
+                            <AnimatePresence mode="popLayout">
                             {scopedStudentAccounts.map((stu) => {
                               const isPending = stu.status === 'pending';
                               const isPendingPwReset = stu.passwordResetStatus === 'pending';
@@ -6212,11 +6311,12 @@ function UseatifyMainApp() {
                               const regBranch = branchesMap[stu.registeredBranchId || 'homies_danang'];
                               return (
                                 <motion.div
+                                  layout
                                   key={stu.id}
-                                  initial={{ opacity: 0, y: 6 }}
+                                  initial={{ opacity: 0, y: 8 }}
                                   animate={{ opacity: 1, y: 0 }}
-                                  exit={{ opacity: 0, y: -6 }}
-                                  transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                                  exit={{ opacity: 0, y: -8 }}
+                                  transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                                   className={`rounded-2xl border transition-colors overflow-hidden ${
                                     isPending || isPendingPwReset
                                       ? 'bg-amber-50/40 border-amber-300'
@@ -6305,8 +6405,6 @@ function UseatifyMainApp() {
                                         <img
                                           src={stu.portraitPhoto}
                                           alt="Ảnh thẻ chân dung"
-                                          loading="lazy"
-                                          decoding="async"
                                           onClick={() =>
                                             setLightboxPhoto({
                                               src: stu.portraitPhoto,
@@ -6391,14 +6489,15 @@ function UseatifyMainApp() {
                           </div>
                         ) : (
                           <div className="space-y-3">
-                            <AnimatePresence>
+                            <AnimatePresence mode="popLayout">
                             {scopedModerationReviews.map((rev) => (
                               <motion.div
+                                layout
                                 key={rev.id}
-                                initial={{ opacity: 0, y: 6 }}
+                                initial={{ opacity: 0, y: 8 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                                transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                                exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                                transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                                 className="p-4 rounded-xl bg-[#faf7f2]/70 border border-[#e6e1d6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                               >
                                 <div className="space-y-1.5">
@@ -6419,8 +6518,6 @@ function UseatifyMainApp() {
                                     <img
                                       src={rev.photo}
                                       alt="Review"
-                                      loading="lazy"
-                                      decoding="async"
                                       onClick={() =>
                                         setLightboxPhoto({
                                           src: rev.photo,
@@ -6471,24 +6568,37 @@ function UseatifyMainApp() {
                         <div className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-slate-900">
-                              Góp ý Homies chờ duyệt ({pendingSuggestions.length})
+                              Góp ý Homies chờ duyệt (
+                              {
+                                scopedSuggestions.filter(
+                                  (s) => !s.status || s.status === 'unread' || s.status === 'pending'
+                                ).length
+                              }
+                              )
                             </h3>
                           </div>
 
-                          {pendingSuggestions.length === 0 ? (
+                          {scopedSuggestions.filter(
+                            (s) => !s.status || s.status === 'unread' || s.status === 'pending'
+                          ).length === 0 ? (
                             <div className="p-6 rounded-xl bg-[#faf7f2]/80 border border-[#ece7dc] text-center text-xs text-slate-500">
                               Hiện không có góp ý mới nào đang chờ duyệt.
                             </div>
                           ) : (
                             <div className="space-y-3">
-                              <AnimatePresence>
-                              {pendingSuggestions.map((sug) => (
+                              <AnimatePresence mode="popLayout">
+                              {scopedSuggestions
+                                .filter(
+                                  (s) => !s.status || s.status === 'unread' || s.status === 'pending'
+                                )
+                                .map((sug) => (
                                   <motion.div
+                                    layout
                                     key={sug.id}
-                                    initial={{ opacity: 0, y: 6 }}
+                                    initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                                    transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                                     className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                   >
                                     <div className="space-y-1.5">
@@ -6509,8 +6619,6 @@ function UseatifyMainApp() {
                                         <img
                                           src={sug.photo}
                                           alt="Ảnh góp ý"
-                                          loading="lazy"
-                                          decoding="async"
                                           onClick={() =>
                                             setLightboxPhoto({
                                               src: sug.photo,
@@ -6552,24 +6660,37 @@ function UseatifyMainApp() {
                         <div className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-[#165b40]">
-                              Góp ý được ghi nhận ({acknowledgedSuggestions.length})
+                              Góp ý được ghi nhận (
+                              {
+                                scopedSuggestions.filter(
+                                  (s) => s.status === 'acknowledged' || s.status === 'resolved'
+                                ).length
+                              }
+                              )
                             </h3>
                           </div>
 
-                          {acknowledgedSuggestions.length === 0 ? (
+                          {scopedSuggestions.filter(
+                            (s) => s.status === 'acknowledged' || s.status === 'resolved'
+                          ).length === 0 ? (
                             <div className="p-6 rounded-xl bg-[#faf7f2]/80 border border-[#ece7dc] text-center text-xs text-slate-500">
                               Chưa có góp ý nào trong danh sách được ghi nhận.
                             </div>
                           ) : (
                             <div className="space-y-3">
-                              <AnimatePresence>
-                              {acknowledgedSuggestions.map((sug) => (
+                              <AnimatePresence mode="popLayout">
+                              {scopedSuggestions
+                                .filter(
+                                  (s) => s.status === 'acknowledged' || s.status === 'resolved'
+                                )
+                                .map((sug) => (
                                   <motion.div
+                                    layout
                                     key={sug.id}
-                                    initial={{ opacity: 0, y: 6 }}
+                                    initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                                    transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                                     className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                   >
                                     <div className="space-y-1.5">
@@ -6587,8 +6708,6 @@ function UseatifyMainApp() {
                                         <img
                                           src={sug.photo}
                                           alt="Ảnh góp ý"
-                                          loading="lazy"
-                                          decoding="async"
                                           onClick={() =>
                                             setLightboxPhoto({
                                               src: sug.photo,
@@ -6630,24 +6749,28 @@ function UseatifyMainApp() {
                         <div className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-slate-800">
-                              Đã thực hiện ({completedSuggestions.length})
+                              Đã thực hiện (
+                              {scopedSuggestions.filter((s) => s.status === 'completed').length})
                             </h3>
                           </div>
 
-                          {completedSuggestions.length === 0 ? (
+                          {scopedSuggestions.filter((s) => s.status === 'completed').length === 0 ? (
                             <div className="p-6 rounded-xl bg-[#faf7f2]/80 border border-[#ece7dc] text-center text-xs text-slate-500">
                               Chưa có góp ý nào trong mục Đã thực hiện.
                             </div>
                           ) : (
                             <div className="space-y-3">
-                              <AnimatePresence>
-                              {completedSuggestions.map((sug) => (
+                              <AnimatePresence mode="popLayout">
+                              {scopedSuggestions
+                                .filter((s) => s.status === 'completed')
+                                .map((sug) => (
                                   <motion.div
+                                    layout
                                     key={sug.id}
-                                    initial={{ opacity: 0, y: 6 }}
+                                    initial={{ opacity: 0, y: 8 }}
                                     animate={{ opacity: 1, y: 0 }}
-                                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                                    transition={{ duration: 0.18, ease: EASE_SMOOTH }}
+                                    exit={{ opacity: 0, y: -8, scale: 0.97 }}
+                                    transition={{ duration: 0.22, ease: EASE_SMOOTH }}
                                     className="p-4 rounded-xl bg-[#faf7f2]/70 border border-[#e6e1d6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                   >
                                     <div className="space-y-1">
@@ -6965,6 +7088,7 @@ class AppErrorBoundary extends React.Component<
   handleResetAndReload = () => {
     try {
       localStorage.removeItem(LOCAL_STORAGE_KEY);
+      localStorage.removeItem(LEGACY_V5_KEY);
       localStorage.removeItem('useatify_active_student_id');
     } catch {}
     this.setState({ hasError: false, errorMsg: '' });
