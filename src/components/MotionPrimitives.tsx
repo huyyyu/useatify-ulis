@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
 // Smooth, natural settling curves (Apple / editorial UI physics)
@@ -12,25 +12,18 @@ export const SPRING_TAB = {
   mass: 0.85
 };
 
-export const SPRING_GENTLE = {
-  type: 'spring' as const,
-  stiffness: 320,
-  damping: 28,
-  mass: 0.9
-};
-
 export const VIEW_TRANSITION = {
   initial: { opacity: 0, y: 12 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
-  transition: { duration: 0.24, ease: EASE_SMOOTH }
+  transition: { duration: 0.22, ease: EASE_SMOOTH }
 };
 
 export const SUBVIEW_TRANSITION = {
   initial: { opacity: 0, y: 8 },
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -6 },
-  transition: { duration: 0.2, ease: EASE_SMOOTH }
+  transition: { duration: 0.18, ease: EASE_SMOOTH }
 };
 
 export const STAGGER_CONTAINER = {
@@ -38,26 +31,26 @@ export const STAGGER_CONTAINER = {
   visible: {
     opacity: 1,
     transition: {
-      staggerChildren: 0.055,
-      delayChildren: 0.03
+      staggerChildren: 0.045,
+      delayChildren: 0.02
     }
   }
 };
 
 export const STAGGER_ITEM = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 12 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.28, ease: EASE_SMOOTH }
+    transition: { duration: 0.24, ease: EASE_SMOOTH }
   }
 };
 
 /**
  * Smooth rolling numeric counter for seat counts and live KPIs.
- * Uses tabular-nums and compositor-only transform/opacity to prevent jitter.
+ * Memoized to avoid unnecessary reconciliation when parent renders.
  */
-export function AnimatedNumber({
+export const AnimatedNumber = React.memo(function AnimatedNumber({
   value,
   className = ''
 }: {
@@ -72,7 +65,7 @@ export function AnimatedNumber({
           initial={{ y: 8, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -8, opacity: 0 }}
-          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+          transition={{ duration: 0.18, ease: EASE_SMOOTH }}
           className="inline-block tabular-nums"
         >
           {value}
@@ -80,12 +73,12 @@ export function AnimatedNumber({
       </AnimatePresence>
     </span>
   );
-}
+});
 
 /**
  * Smooth compositor-accelerated occupancy bar using scaleX.
  */
-export function SmoothOccupancyBar({
+export const SmoothOccupancyBar = React.memo(function SmoothOccupancyBar({
   rate,
   barColor,
   barTrack,
@@ -103,11 +96,11 @@ export function SmoothOccupancyBar({
         className={`h-full w-full rounded-full origin-left ${barColor}`}
         initial={false}
         animate={{ scaleX: clamped / 100 }}
-        transition={{ duration: 0.45, ease: EASE_SMOOTH }}
+        transition={{ duration: 0.4, ease: EASE_SMOOTH }}
       />
     </div>
   );
-}
+});
 
 /**
  * Smooth height + opacity accordion wrapper for collapsible sections.
@@ -128,7 +121,7 @@ export function SmoothCollapse({
           initial={{ height: 0, opacity: 0 }}
           animate={{ height: 'auto', opacity: 1 }}
           exit={{ height: 0, opacity: 0 }}
-          transition={{ duration: 0.24, ease: EASE_SMOOTH }}
+          transition={{ duration: 0.22, ease: EASE_SMOOTH }}
           className={`overflow-hidden ${className}`}
         >
           {children}
@@ -160,7 +153,7 @@ export function AnimatedNotice({
           initial={{ opacity: 0, y: -6, scale: 0.99 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: -4, scale: 0.99 }}
-          transition={{ duration: 0.2, ease: EASE_SMOOTH }}
+          transition={{ duration: 0.18, ease: EASE_SMOOTH }}
           className={className}
         >
           {children}
@@ -169,3 +162,44 @@ export function AnimatedNotice({
     </AnimatePresence>
   );
 }
+
+/**
+ * Isolated 1-second countdown display for 2-hour temporary entry passes.
+ * Ticks strictly inside this leaf component so the main app never re-renders every second.
+ */
+export const CountdownTimer = React.memo(function CountdownTimer({
+  expiresAtMs,
+  onExpire
+}: {
+  expiresAtMs?: number | null;
+  onExpire?: () => void;
+}) {
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  const expiredCalledRef = useRef(false);
+  const onExpireRef = useRef(onExpire);
+  onExpireRef.current = onExpire;
+
+  useEffect(() => {
+    expiredCalledRef.current = false;
+    if (!expiresAtMs) return;
+
+    const tick = () => {
+      const current = Date.now();
+      setNowMs(current);
+      if (current >= expiresAtMs && !expiredCalledRef.current) {
+        expiredCalledRef.current = true;
+        onExpireRef.current?.();
+      }
+    };
+
+    const id = window.setInterval(tick, 1000);
+    return () => window.clearInterval(id);
+  }, [expiresAtMs]);
+
+  if (!expiresAtMs) return <>00:00:00</>;
+  const remainingSec = Math.max(0, Math.ceil((expiresAtMs - nowMs) / 1000));
+  const hrs = String(Math.floor(remainingSec / 3600)).padStart(2, '0');
+  const mins = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, '0');
+  const secs = String(remainingSec % 60).padStart(2, '0');
+  return <>{`${hrs}:${mins}:${secs}`}</>;
+});
