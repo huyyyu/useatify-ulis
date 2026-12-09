@@ -587,15 +587,15 @@ function getSeatStatusInfo(used: number, total: number) {
     return {
       level: 'rose',
       label: 'Hết chỗ',
-      subLabel: 'Hiện đã kín chỗ',
+      subLabel: 'Đã kín 100% công suất chỗ ngồi',
       occupancyRate,
       available,
       used: safeUsed,
       total: safeTotal,
-      badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
+      badgeBg: 'bg-rose-100 text-rose-800 border-rose-300',
       dotColor: 'bg-rose-500',
-      barColor: 'bg-rose-600',
-      barTrack: 'bg-zinc-200/75',
+      barColor: 'bg-gradient-to-r from-rose-500 to-red-600',
+      barTrack: 'bg-rose-100',
       cardAccentBorder: 'border-rose-200',
       softBg: 'bg-rose-50/70',
       textAccent: 'text-rose-600',
@@ -607,15 +607,15 @@ function getSeatStatusInfo(used: number, total: number) {
     return {
       level: 'rose',
       label: 'Gần kín chỗ',
-      subLabel: 'Chỉ còn ít chỗ trống',
+      subLabel: 'Tỷ lệ lấp đầy > 85% • Khá ít chỗ trống',
       occupancyRate,
       available,
       used: safeUsed,
       total: safeTotal,
-      badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
+      badgeBg: 'bg-rose-100 text-rose-800 border-rose-300',
       dotColor: 'bg-rose-500',
-      barColor: 'bg-rose-500',
-      barTrack: 'bg-zinc-200/75',
+      barColor: 'bg-gradient-to-r from-rose-500 to-red-500',
+      barTrack: 'bg-rose-100',
       cardAccentBorder: 'border-rose-200',
       softBg: 'bg-rose-50/70',
       textAccent: 'text-rose-600',
@@ -626,19 +626,19 @@ function getSeatStatusInfo(used: number, total: number) {
   if (ratio > 60) {
     return {
       level: 'amber',
-      label: 'Khá đông',
-      subLabel: 'Vẫn còn chỗ ngồi',
+      label: 'Tương đối đông',
+      subLabel: 'Tỷ lệ lấp đầy 61% – 85% • Vẫn còn chỗ ngồi',
       occupancyRate,
       available,
       used: safeUsed,
       total: safeTotal,
-      badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
+      badgeBg: 'bg-amber-100 text-amber-800 border-amber-300',
       dotColor: 'bg-amber-500',
-      barColor: 'bg-amber-500',
-      barTrack: 'bg-zinc-200/75',
+      barColor: 'bg-gradient-to-r from-amber-400 to-orange-500',
+      barTrack: 'bg-amber-100',
       cardAccentBorder: 'border-amber-200',
       softBg: 'bg-amber-50/70',
-      textAccent: 'text-amber-700',
+      textAccent: 'text-amber-600',
       icon: AlertTriangle
     };
   }
@@ -646,18 +646,18 @@ function getSeatStatusInfo(used: number, total: number) {
   return {
     level: 'emerald',
     label: 'Còn nhiều chỗ',
-    subLabel: 'Không gian thoáng',
+    subLabel: 'Tỷ lệ lấp đầy ≤ 60% • Không gian thoáng đãng',
     occupancyRate,
     available,
     used: safeUsed,
     total: safeTotal,
-    badgeBg: 'bg-emerald-50 text-[#165b40] border-emerald-200',
-    dotColor: 'bg-emerald-600',
-    barColor: 'bg-[#165b40]',
-    barTrack: 'bg-zinc-200/75',
+    badgeBg: 'bg-emerald-100 text-emerald-800 border-emerald-300',
+    dotColor: 'bg-emerald-500',
+    barColor: 'bg-gradient-to-r from-emerald-400 to-teal-500',
+    barTrack: 'bg-emerald-100',
     cardAccentBorder: 'border-emerald-200',
     softBg: 'bg-emerald-50/70',
-    textAccent: 'text-[#165b40]',
+    textAccent: 'text-emerald-600',
     icon: CheckCircle2
   };
 }
@@ -865,7 +865,7 @@ function LiveCameraModal({
                 whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
+                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
               >
                 Hủy
               </motion.button>
@@ -875,10 +875,10 @@ function LiveCameraModal({
                   type="button"
                   disabled={!isReady}
                   onClick={handleSnap}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#165b40] hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#165b40] hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-extrabold shadow-sm transition-colors cursor-pointer"
                 >
-                  <Camera className="w-3.5 h-3.5" />
-                  <span>Chụp ảnh</span>
+                  <Camera className="w-4 h-4" />
+                  <span>Chụp ảnh ngay</span>
                 </motion.button>
               )}
             </div>
@@ -901,53 +901,71 @@ function BranchVisualBanner({
   reviewCount: number;
 }) {
   return (
-    <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-zinc-900 select-none">
+    <div className="relative h-44 sm:h-48 w-full overflow-hidden bg-slate-900 select-none">
       {branch.coverImg ? (
         <img
           src={branch.coverImg}
           alt={branch.name}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          className="absolute inset-0 w-full h-full object-cover opacity-90 transition-transform duration-500 ease-out group-hover:scale-[1.04]"
         />
       ) : (
-        <div
-          className="absolute inset-0 w-full h-full"
-          style={{
-            background: 'linear-gradient(135deg, #165b40 0%, #103f2d 100%)'
-          }}
-        />
+        <svg
+          className="absolute inset-0 w-full h-full opacity-40"
+          viewBox="0 0 400 160"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          preserveAspectRatio="xMidYMid slice"
+        >
+          <defs>
+            <linearGradient id={`grad-${branch.id}`} x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor={branch.illustrationAccent || '#165b40'} stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#0f172a" stopOpacity="0.95" />
+            </linearGradient>
+          </defs>
+          <rect width="400" height="160" fill={`url(#grad-${branch.id})`} />
+          <circle cx="340" cy="30" r="65" fill="white" fillOpacity="0.08" />
+          <circle cx="60" cy="140" r="80" fill="white" fillOpacity="0.05" />
+        </svg>
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/25 to-transparent" />
-
-      <div className="absolute bottom-0 inset-x-0 p-4 flex items-end justify-between gap-3">
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-300 mb-0.5">
+      <div className="relative z-10 flex items-center justify-between p-3.5 gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-slate-900/75 text-white backdrop-blur-md border border-white/15">
             <span>Khu {branch.code}</span>
-            {reviewCount > 0 && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-amber-300 font-mono">
-                  <Star className="w-3 h-3 fill-amber-300 shrink-0" />
-                  {avgRating} ({reviewCount})
-                </span>
-              </>
-            )}
-            {isBestChoice && (
-              <>
-                <span aria-hidden="true">·</span>
-                <span className="text-emerald-300 font-semibold">Trống nhiều nhất</span>
-              </>
-            )}
-          </div>
-          <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight truncate">
-            {branch.name}
-          </h3>
+          </span>
+          {reviewCount > 0 && (
+            <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-bold bg-amber-400/95 text-slate-950 shadow-xs">
+              <Star className="w-3 h-3 fill-slate-950" />
+              <span>{avgRating}</span>
+              <span className="text-[10px] font-semibold opacity-80">({reviewCount})</span>
+            </span>
+          )}
         </div>
 
-        <span className="text-[11px] font-mono text-zinc-300 shrink-0 whitespace-nowrap">
-          {branch.updatedAt}
-        </span>
+        {isBestChoice && (
+          <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-500 text-white shadow-md ring-2 ring-white/80 shrink-0">
+            <CheckCircle2 className="w-3 h-3" />
+            <span>Nhiều chỗ trống nhất</span>
+          </div>
+        )}
+      </div>
+
+      <div className="absolute bottom-0 inset-x-0 bg-gradient-to-t from-slate-950/95 via-slate-950/65 to-transparent p-3.5 pt-8 flex items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h3 className="text-lg sm:text-xl font-extrabold text-white tracking-tight flex items-center gap-2 flex-wrap">
+            <span className="truncate">{branch.name}</span>
+            <span className="text-[11px] font-bold text-emerald-300 bg-white/15 px-2 py-0.5 rounded-md shrink-0">
+              {branch.total} chỗ
+            </span>
+          </h3>
+          <p className="text-[11px] text-slate-300 line-clamp-1 mt-0.5">{branch.subtitle}</p>
+        </div>
+
+        <div className="flex items-center gap-1 text-[11px] font-mono font-medium text-slate-200 bg-black/45 backdrop-blur-sm px-2 py-1 rounded-md border border-white/10 shrink-0">
+          <Clock className="w-3 h-3 text-emerald-300" />
+          <span>{branch.updatedAt}</span>
+        </div>
       </div>
     </div>
   );
@@ -3115,7 +3133,7 @@ function UseatifyMainApp() {
   }, [currentStudent, entryRequests, nowTick]);
 
   return (
-    <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex flex-col font-sans selection:bg-[#165b40] selection:text-white pb-16">
+    <div className="min-h-screen bg-[#fbf8f3] text-slate-900 flex flex-col font-sans selection:bg-[#165b40] selection:text-white pb-16">
       {/* ====================================================================
           LIVE WEBRTC CAMERA MODAL FOR STUDENT PASS REGISTRATION
       ==================================================================== */}
@@ -3145,7 +3163,7 @@ function UseatifyMainApp() {
             animate="animate"
             exit="exit"
             onClick={() => setLightboxPhoto(null)}
-            className="fixed inset-0 z-50 bg-zinc-950/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           >
             <motion.div
               variants={modalPanelVariants}
@@ -3153,22 +3171,23 @@ function UseatifyMainApp() {
               animate="animate"
               exit="exit"
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-2xl w-full bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800 shadow-2xl flex flex-col"
+              className="relative max-w-2xl w-full bg-slate-900 rounded-2xl overflow-hidden border border-slate-700/90 shadow-2xl flex flex-col"
             >
-              <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 text-zinc-100">
-                <span className="text-xs sm:text-sm font-medium truncate pr-4">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-slate-800 text-slate-100">
+                <span className="text-xs sm:text-sm font-bold truncate pr-4">
                   {lightboxPhoto.caption}
                 </span>
                 <motion.button
+                  whileHover={{ scale: 1.06 }}
                   whileTap={{ scale: 0.92 }}
                   type="button"
                   onClick={() => setLightboxPhoto(null)}
-                  className="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer shrink-0"
+                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
                 </motion.button>
               </div>
-              <div className="p-4 sm:p-5 bg-zinc-950 flex items-center justify-center min-h-[260px] max-h-[80vh]">
+              <div className="p-4 sm:p-5 bg-slate-950 flex items-center justify-center min-h-[260px] max-h-[80vh]">
                 <motion.img
                   initial={{ opacity: 0, scale: 0.97 }}
                   animate={{ opacity: 1, scale: 1 }}
@@ -3176,7 +3195,7 @@ function UseatifyMainApp() {
                   src={lightboxPhoto.src}
                   alt={lightboxPhoto.caption}
                   referrerPolicy="no-referrer"
-                  className="block mx-auto max-h-[72vh] max-w-full w-auto h-auto object-contain rounded-lg"
+                  className="block mx-auto max-h-[72vh] max-w-full w-auto h-auto object-contain rounded-xl"
                 />
               </div>
             </motion.div>
@@ -3191,17 +3210,17 @@ function UseatifyMainApp() {
         {toastMessage && (
           <motion.div
             key={toastMessage.id}
-            initial={{ opacity: 0, y: -12, scale: 0.97 }}
+            initial={{ opacity: 0, y: -14, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            exit={{ opacity: 0, y: -10, scale: 0.96 }}
             transition={SHEET_SPRING}
-            className="fixed top-16 right-4 left-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm pointer-events-none"
+            className="fixed top-20 right-4 left-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm pointer-events-none"
           >
             <div
-              className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg shadow-lg border text-xs sm:text-[13px] font-medium ${
+              className={`pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl shadow-xl border text-xs sm:text-sm font-semibold ${
                 toastMessage.type === 'error'
-                  ? 'bg-rose-950 text-rose-50 border-rose-800'
-                  : 'bg-zinc-900 text-zinc-50 border-zinc-800'
+                  ? 'bg-rose-950 text-rose-50 border-rose-700'
+                  : 'bg-slate-900 text-white border-slate-700'
               }`}
             >
               {toastMessage.type === 'error' ? (
@@ -3216,193 +3235,199 @@ function UseatifyMainApp() {
       </AnimatePresence>
 
       {/* ====================================================================
-          TOP NAVIGATION BAR (CLEAN 3-ZONE NOTION / LINEAR HEADER)
+          TOP HEADER: OFFICIAL USEATIFY WARM CREAM BAR + ANIMATED CATEGORY DROPDOWN
       ==================================================================== */}
-      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-zinc-200/90">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between gap-4 sm:gap-8 h-14 sm:h-15">
-            {/* Zone 1: Brand Wordmark */}
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('guest');
-                setNavDropdownOpen(false);
-              }}
-              className="flex items-center cursor-pointer shrink-0 rounded-md focus-visible:outline-none"
-              title="USEATIFY – ULIS Homies"
-            >
-              <UseatifyBrandLogo className="h-8 sm:h-9 w-auto" />
-            </button>
-
-            {/* Zone 2: Clean Desktop Horizontal Navigation */}
-            <nav className="hidden md:flex items-center gap-7 h-full">
+      <header className="sticky top-0 z-40 bg-[#fbf6f0]/95 backdrop-blur-md border-b border-[#e8dfd1] shadow-xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-3 py-2.5">
+            {/* Left: Official USEATIFY Logo + Slogan */}
+            <div className="flex items-center gap-2.5 sm:gap-4 min-w-0">
               <button
                 type="button"
-                onClick={() => setActiveTab('guest')}
-                className={`relative h-full inline-flex items-center text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'guest'
-                    ? 'text-zinc-950 font-semibold'
-                    : 'text-zinc-500 hover:text-zinc-900'
-                }`}
+                onClick={() => {
+                  setActiveTab('guest');
+                  setNavDropdownOpen(false);
+                }}
+                className="flex items-center cursor-pointer shrink-0 rounded-lg focus-visible:outline-none"
+                title="USEATIFY – Find your space, embrace your pace"
               >
-                <span>Chỗ ngồi</span>
-                {activeTab === 'guest' && (
-                  <motion.span
-                    layoutId="topNavUnderline"
-                    transition={QUICK_SPRING}
-                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[#165b40]"
-                  />
-                )}
+                <UseatifyBrandLogo className="h-11 sm:h-13 w-auto" />
               </button>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab('student_pass')}
-                className={`relative h-full inline-flex items-center text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'student_pass'
-                    ? 'text-zinc-950 font-semibold'
-                    : 'text-zinc-500 hover:text-zinc-900'
-                }`}
-              >
-                <span>Thẻ sinh viên số</span>
-                {activeTab === 'student_pass' && (
-                  <motion.span
-                    layoutId="topNavUnderline"
-                    transition={QUICK_SPRING}
-                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[#165b40]"
-                  />
-                )}
-              </button>
+              <div className="hidden md:flex items-center gap-2.5 pl-1 min-w-0">
+                <span className="w-6 lg:w-8 h-[1.5px] bg-amber-600/60 rounded-full shrink-0" />
+                <span className="text-amber-600 text-[10px] shrink-0">◆</span>
+                <span className="text-xs lg:text-sm font-heading italic font-semibold text-slate-700 tracking-wide truncate">
+                  {siteConfig.slogan}
+                </span>
+                <span className="text-amber-600 text-[10px] shrink-0">◆</span>
+                <span className="w-6 lg:w-8 h-[1.5px] bg-amber-600/60 rounded-full shrink-0" />
+              </div>
+            </div>
 
-              <button
+            {/* Right: Animated Category Dropdown Switcher */}
+            <div ref={navDropdownRef} className="relative shrink-0">
+              <motion.button
                 type="button"
-                onClick={() => setActiveTab('staff')}
-                className={`relative h-full inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  activeTab === 'staff'
-                    ? 'text-zinc-950 font-semibold'
-                    : 'text-zinc-500 hover:text-zinc-900'
-                }`}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                transition={QUICK_SPRING}
+                onClick={() => setNavDropdownOpen((prev) => !prev)}
+                className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer whitespace-nowrap"
               >
-                <span>Quản trị</span>
+                {activeTab === 'guest' && <LayoutGrid className="w-4 h-4 text-emerald-200 shrink-0" />}
+                {activeTab === 'student_pass' && <IdCard className="w-4 h-4 text-amber-300 shrink-0" />}
+                {activeTab === 'staff' && <ShieldCheck className="w-4 h-4 text-amber-300 shrink-0" />}
+                <span>
+                  {activeTab === 'guest'
+                    ? 'Tra cứu chỗ ngồi'
+                    : activeTab === 'student_pass'
+                    ? 'Thẻ sinh viên số'
+                    : 'Quản trị (STAFF)'}
+                </span>
                 {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
-                  <span className="font-mono text-[11px] font-semibold text-rose-600">
-                    ({pendingEntryRequestsCountForRole + pendingStudentAccountsCount})
+                  <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-amber-400 text-slate-950">
+                    {pendingEntryRequestsCountForRole + pendingStudentAccountsCount}
                   </span>
                 )}
-                {activeTab === 'staff' && (
-                  <motion.span
-                    layoutId="topNavUnderline"
-                    transition={QUICK_SPRING}
-                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[#165b40]"
-                  />
-                )}
-              </button>
-            </nav>
-
-            {/* Zone 3: Desktop Primary Action & Mobile Compact Menu */}
-            <div className="flex items-center gap-2 shrink-0">
-              <motion.button
-                whileTap={{ scale: 0.97 }}
-                type="button"
-                onClick={() => setActiveTab('student_pass')}
-                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#165b40] hover:bg-[#124b35] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <span>{currentStudent ? `SV ${currentStudent.studentCode}` : 'Xin mã ra vào'}</span>
+                <motion.span
+                  animate={{ rotate: navDropdownOpen ? 180 : 0 }}
+                  transition={QUICK_SPRING}
+                  className="inline-flex"
+                >
+                  <ChevronDown className="w-4 h-4 text-emerald-100" />
+                </motion.span>
               </motion.button>
 
-              {/* Mobile Compact Switcher */}
-              <div ref={navDropdownRef} className="relative md:hidden">
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.97 }}
-                  onClick={() => setNavDropdownOpen((prev) => !prev)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
-                >
-                  <span>
-                    {activeTab === 'guest'
-                      ? 'Chỗ ngồi'
-                      : activeTab === 'student_pass'
-                      ? 'Thẻ sinh viên'
-                      : 'Quản trị'}
-                  </span>
-                  <motion.span
-                    animate={{ rotate: navDropdownOpen ? 180 : 0 }}
-                    transition={QUICK_SPRING}
-                    className="inline-flex"
+              <AnimatePresence>
+                {navDropdownOpen && (
+                  <motion.div
+                    key="nav-dropdown"
+                    variants={dropdownVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    style={{ transformOrigin: 'top right' }}
+                    className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-2xl shadow-xl border border-slate-200/90 p-2 z-50 space-y-1"
                   >
-                    <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
-                  </motion.span>
-                </motion.button>
-
-                <AnimatePresence>
-                  {navDropdownOpen && (
-                    <motion.div
-                      key="nav-dropdown"
-                      variants={dropdownVariants}
-                      initial="initial"
-                      animate="animate"
-                      exit="exit"
-                      style={{ transformOrigin: 'top right' }}
-                      className="absolute right-0 mt-1.5 w-56 bg-white rounded-lg shadow-lg border border-zinc-200 p-1 z-50 space-y-0.5"
+                    <motion.button
+                      whileTap={{ scale: 0.985 }}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('guest');
+                        setNavDropdownOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl text-left transition-colors cursor-pointer ${
+                        activeTab === 'guest'
+                          ? 'bg-emerald-50 text-[#165b40] border border-emerald-200'
+                          : 'text-slate-700 hover:bg-slate-50 border border-transparent'
+                      }`}
                     >
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveTab('guest');
-                          setNavDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
-                          activeTab === 'guest'
-                            ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                            : 'text-zinc-600 hover:bg-zinc-50'
-                        }`}
-                      >
-                        <span>Tra cứu chỗ ngồi</span>
-                        {activeTab === 'guest' && <Check className="w-3.5 h-3.5 text-[#165b40]" />}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveTab('student_pass');
-                          setNavDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
-                          activeTab === 'student_pass'
-                            ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                            : 'text-zinc-600 hover:bg-zinc-50'
-                        }`}
-                      >
-                        <span>Thẻ sinh viên số</span>
-                        {activeTab === 'student_pass' && <Check className="w-3.5 h-3.5 text-[#165b40]" />}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setActiveTab('staff');
-                          setNavDropdownOpen(false);
-                        }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
-                          activeTab === 'staff'
-                            ? 'bg-zinc-100 text-zinc-950 font-semibold'
-                            : 'text-zinc-600 hover:bg-zinc-50'
-                        }`}
-                      >
-                        <span>Quản trị viên</span>
-                        <div className="flex items-center gap-1.5">
-                          {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
-                            <span className="text-[11px] font-mono font-semibold text-rose-600">
-                              {pendingEntryRequestsCountForRole + pendingStudentAccountsCount}
-                            </span>
-                          )}
-                          {activeTab === 'staff' && <Check className="w-3.5 h-3.5 text-[#165b40]" />}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            activeTab === 'guest'
+                              ? 'bg-[#165b40] text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          <LayoutGrid className="w-4 h-4" />
                         </div>
-                      </button>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-extrabold truncate">
+                            Tra cứu chỗ ngồi (GUEST)
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            4 cơ sở Homies · Đánh giá &amp; Góp ý
+                          </div>
+                        </div>
+                      </div>
+                      {activeTab === 'guest' && <Check className="w-4 h-4 text-[#165b40] shrink-0" />}
+                    </motion.button>
+
+                    <motion.button
+                      whileTap={{ scale: 0.985 }}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('student_pass');
+                        setNavDropdownOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl text-left transition-colors cursor-pointer ${
+                        activeTab === 'student_pass'
+                          ? 'bg-emerald-50 text-[#165b40] border border-emerald-200'
+                          : 'text-slate-700 hover:bg-slate-50 border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            activeTab === 'student_pass'
+                              ? 'bg-[#165b40] text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          <IdCard className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-extrabold truncate">
+                            Thẻ sinh viên số (STUDENT PASS)
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            {currentStudent
+                              ? `Đang đăng nhập: ${currentStudent.studentCode}`
+                              : 'Đăng ký thẻ & xin mã 6 số (2 tiếng)'}
+                          </div>
+                        </div>
+                      </div>
+                      {activeTab === 'student_pass' && (
+                        <Check className="w-4 h-4 text-[#165b40] shrink-0" />
+                      )}
+                    </motion.button>
+
+                    <motion.button
+                      whileTap={{ scale: 0.985 }}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('staff');
+                        setNavDropdownOpen(false);
+                      }}
+                      className={`w-full flex items-center justify-between gap-3 px-3.5 py-3 rounded-xl text-left transition-colors cursor-pointer ${
+                        activeTab === 'staff'
+                          ? 'bg-emerald-50 text-[#165b40] border border-emerald-200'
+                          : 'text-slate-700 hover:bg-slate-50 border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                            activeTab === 'staff'
+                              ? 'bg-[#165b40] text-white'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          <ShieldCheck className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs sm:text-sm font-extrabold truncate">
+                            Quản trị viên (STAFF)
+                          </div>
+                          <div className="text-[11px] text-slate-500 truncate">
+                            Đếm chỗ ±1 · Cấp mã · Duyệt sinh viên
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
+                          <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-rose-500 text-white">
+                            {pendingEntryRequestsCountForRole + pendingStudentAccountsCount}
+                          </span>
+                        )}
+                        {activeTab === 'staff' && <Check className="w-4 h-4 text-[#165b40]" />}
+                      </div>
+                    </motion.button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </div>
@@ -3411,7 +3436,7 @@ function UseatifyMainApp() {
       {/* ====================================================================
           MAIN CONTENT VIEWPORT
       ==================================================================== */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
         <AnimatePresence mode="wait">
         {/* ==================================================================
             TAB 1: GUEST MODE (REAL-TIME SEAT LOOKUP, WHY CHOOSE, 5-STAR REVIEWS & SUGGESTION BOX)
@@ -7180,45 +7205,51 @@ function UseatifyMainApp() {
       </main>
 
       {/* ====================================================================
-          FOOTER
+          FOOTER WITH OFFICIAL USEATIFY LOGO & SLOGAN
       ==================================================================== */}
-      <footer className="bg-white border-t border-zinc-200 mt-14 py-7">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="bg-[#fbf6f0] border-t border-[#e8dfd1] mt-12 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <UseatifyBrandLogo className="h-8 w-auto" />
-            <div className="text-xs text-zinc-500">
-              <div className="italic font-medium text-zinc-700">{siteConfig.slogan}</div>
-              <div>Không gian tự học Homies · Trường ĐH Ngoại ngữ – ĐHQGHN</div>
+            <UseatifyBrandLogo className="h-10 w-auto" />
+            <div className="text-xs text-slate-600">
+              <div className="font-heading italic font-semibold text-slate-800">
+                {siteConfig.slogan}
+              </div>
+              <div>Hệ thống không gian học tập Homies – Trường Đại học Ngoại ngữ, ĐHQGHN (ULIS)</div>
             </div>
           </div>
-          <div className="text-xs text-zinc-400">
-            © {new Date().getFullYear()} USEATIFY · ULIS
+          <div className="text-xs text-slate-500">
+            © {new Date().getFullYear()} USEATIFY – ULIS Homies &amp; Student Pass
           </div>
         </div>
       </footer>
 
       {/* ====================================================================
-          BOTTOM-RIGHT FLOATING CONTACT WIDGET
+          BOTTOM-RIGHT FLOATING CONTACT WIDGET (PRESERVED 100%)
       ==================================================================== */}
       <div className="fixed bottom-4 right-4 z-40">
         <AnimatePresence mode="wait" initial={false}>
           {contactWidgetOpen ? (
             <motion.div
               key="contact-panel"
-              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              initial={{ opacity: 0, scale: 0.9, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 10 }}
+              exit={{ opacity: 0, scale: 0.92, y: 12 }}
               transition={SHEET_SPRING}
               style={{ transformOrigin: 'bottom right' }}
-              className="w-80 sm:w-96 bg-white rounded-xl border border-zinc-200 shadow-xl overflow-hidden"
+              className="w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden"
             >
-              <div className="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between">
-                <span className="text-xs font-semibold">Liên hệ quản lý các cơ sở Homies</span>
+              <div className="bg-[#165b40] text-white px-4 py-3 flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-extrabold">
+                  <Phone className="w-4 h-4 text-amber-300" />
+                  <span>Danh bạ Liên hệ Quản lý Homies ULIS</span>
+                </div>
                 <motion.button
+                  whileHover={{ scale: 1.08 }}
                   whileTap={{ scale: 0.92 }}
                   type="button"
                   onClick={() => setContactWidgetOpen(false)}
-                  className="p-1 rounded-md hover:bg-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
                 >
                   <ChevronDown className="w-4 h-4" />
                 </motion.button>
@@ -7227,19 +7258,19 @@ function UseatifyMainApp() {
                 variants={staggerContainerVariants}
                 initial="hidden"
                 animate="visible"
-                className="max-h-80 overflow-y-auto divide-y divide-zinc-100"
+                className="p-3.5 max-h-80 overflow-y-auto space-y-2.5"
               >
                 {contactCardsList.map((c: any) => (
                   <motion.div
                     key={c.id}
                     variants={staggerItemVariants}
-                    className="px-4 py-3 hover:bg-zinc-50/80 transition-colors text-xs space-y-1"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-emerald-300/80 transition-colors text-xs space-y-1"
                   >
-                    <div className="font-semibold text-zinc-900">{c.contactName}</div>
-                    <div className="text-[11px] text-zinc-500">{c.contactNote}</div>
-                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 pt-0.5 font-mono text-[11px] text-[#165b40]">
-                      {c.contactPhone && <span>{c.contactPhone}</span>}
-                      {c.contactEmail && <span className="text-zinc-600">{c.contactEmail}</span>}
+                    <div className="font-extrabold text-slate-900">{c.contactName}</div>
+                    <div className="text-[11px] text-slate-500">{c.contactNote}</div>
+                    <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-[11px] text-emerald-800 font-semibold">
+                      {c.contactPhone && <span>📞 {c.contactPhone}</span>}
+                      {c.contactEmail && <span>✉️ {c.contactEmail}</span>}
                     </div>
                   </motion.div>
                 ))}
@@ -7249,18 +7280,18 @@ function UseatifyMainApp() {
             <motion.button
               key="contact-trigger"
               type="button"
-              initial={{ opacity: 0, scale: 0.94, y: 8 }}
+              initial={{ opacity: 0, scale: 0.9, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.94, y: 6 }}
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.97 }}
+              exit={{ opacity: 0, scale: 0.9, y: 8 }}
+              whileHover={{ y: -2, scale: 1.02 }}
+              whileTap={{ scale: 0.96 }}
               transition={QUICK_SPRING}
               onClick={() => setContactWidgetOpen(true)}
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-md border border-zinc-800 cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-lg hover:shadow-xl border border-white/20 cursor-pointer transition-colors"
             >
-              <Phone className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Liên hệ quản lý</span>
-              <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
+              <Phone className="w-4 h-4 text-amber-300" />
+              <span>Liên hệ Quản lý Homies</span>
+              <ChevronUp className="w-3.5 h-3.5" />
             </motion.button>
           )}
         </AnimatePresence>
@@ -7281,7 +7312,7 @@ class AppErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: any) {
     return {
       hasError: true,
-      errorMsg: error?.message || 'Lỗi bộ nhớ trình duyệt.'
+      errorMsg: error?.message || 'Lỗi dữ liệu bộ nhớ đệm trình duyệt.'
     };
   }
 
@@ -7298,23 +7329,24 @@ class AppErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white rounded-xl border border-zinc-200 p-6 shadow-xs text-center space-y-4">
+        <div className="min-h-screen bg-[#fbf8f3] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 shadow-lg text-center space-y-4">
             <div className="flex justify-center">
-              <UseatifyBrandLogo className="h-10 w-auto" />
+              <UseatifyBrandLogo className="h-12 w-auto" />
             </div>
-            <h2 className="text-base font-semibold text-zinc-900">
-              Cần tải lại dữ liệu
+            <h2 className="text-lg font-extrabold text-slate-900">
+              Đang đồng bộ lại dữ liệu USEATIFY
             </h2>
-            <p className="text-xs text-zinc-500 leading-relaxed">
-              Dữ liệu bộ nhớ đệm trên trình duyệt gặp lỗi ({this.state.errorMsg}). Nhấn nút bên dưới để làm mới.
+            <p className="text-xs text-slate-600">
+              Hệ thống phát hiện dữ liệu bộ nhớ đệm cũ không tương thích ({this.state.errorMsg}).
+              Bấm nút bên dưới để làm mới và kết nối lại ngay lập tức.
             </p>
             <button
               type="button"
               onClick={this.handleResetAndReload}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer"
             >
-              Tải lại trang
+              Làm mới &amp; Mở lại USEATIFY ngay
             </button>
           </div>
         </div>
