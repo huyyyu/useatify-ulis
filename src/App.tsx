@@ -51,6 +51,23 @@ import {
   LayoutGrid,
   Inbox
 } from 'lucide-react';
+import { motion, AnimatePresence, MotionConfig } from 'motion/react';
+import {
+  SMOOTH_EASE,
+  QUICK_SPRING,
+  SHEET_SPRING,
+  SOFT_TWEEN,
+  tabContentVariants,
+  subTabVariants,
+  staggerContainerVariants,
+  staggerItemVariants,
+  dropdownVariants,
+  modalBackdropVariants,
+  modalPanelVariants,
+  accordionVariants,
+  noticeVariants
+} from './motionPresets';
+import { AnimatedNumber, OccupancyBar } from './AnimatedPrimitives';
 
 declare global {
   interface Window {
@@ -269,34 +286,34 @@ const WHY_CHOOSE_ITEMS = [
   {
     num: '01',
     icon: Search,
-    title: 'Tra cứu, so sánh và cập nhật chỗ ngồi',
-    shortDesc: 'Theo dõi và đồng bộ số lượng chỗ ngồi tại các cơ sở Homies theo thời điểm cập nhật gần nhất.',
+    title: 'Xem chỗ trống theo cơ sở',
+    shortDesc: 'Cập nhật trực tiếp từ quầy trực Homies.',
     detailDesc:
-      'Nhanh chóng theo dõi tổng số chỗ, số chỗ đang sử dụng, số chỗ còn trống và mức độ đông đúc tại các cơ sở Homies trên cùng một giao diện, được nhân viên trực cơ sở cập nhật và đồng bộ trực tiếp theo thời điểm gần nhất.'
+      'Xem nhanh số chỗ đang dùng và chỗ còn trống tại cả 4 cơ sở để chọn góc học phù hợp ngay trên một trang.'
   },
   {
     num: '02',
     icon: Clock,
-    title: 'Chủ động lựa chọn – Tiết kiệm thời gian',
-    shortDesc: 'Lựa chọn địa điểm phù hợp trước khi di chuyển.',
+    title: 'Đỡ mất công đi lại',
+    shortDesc: 'Kiểm tra tình trạng trước khi di chuyển.',
     detailDesc:
-      'Giúp sinh viên lựa chọn cơ sở Homies phù hợp trước khi di chuyển, hạn chế tình trạng đến cơ sở đã hết chỗ và phải tiếp tục tìm kiếm địa điểm khác.'
+      'Biết trước cơ sở nào còn thoáng hay đã kín chỗ để chủ động lịch học, tránh tình trạng đi đến nơi lại hết bàn.'
   },
   {
     num: '03',
     icon: IdCard,
-    title: 'STUDENT PASS – Thẻ sinh viên số',
-    shortDesc: 'Đăng ký thẻ số tại quầy và xin cấp mã số ra vào trực tiếp trên website.',
+    title: 'Thẻ sinh viên số & mã 2 tiếng',
+    shortDesc: 'Đăng ký một lần tại quầy, dùng lâu dài.',
     detailDesc:
-      'Đăng ký lần đầu bằng thẻ sinh viên gốc tại quầy ra vào Homies; từ các lần sau sinh viên chỉ cần xin cấp mã số ra vào trực tiếp trên website.'
+      'Xác thực lần đầu bằng thẻ sinh viên gốc tại quầy Homies. Các lần sau chỉ cần mở web và xin mã 6 số vào cửa.'
   },
   {
     num: '04',
     icon: MessageCircle,
-    title: 'Đánh giá và góp ý',
-    shortDesc: 'Đóng góp ý kiến về cơ sở vật chất và tình trạng Homies.',
+    title: 'Đánh giá & góp ý ẩn danh',
+    shortDesc: 'Phản hồi trực tiếp tới quản lý từng cơ sở.',
     detailDesc:
-      'Cho phép sinh viên đánh giá 5 sao kèm ảnh thực tế và gửi góp ý ẩn danh về cơ sở vật chất, tình trạng tại Homies, góp phần cải thiện trải nghiệm sử dụng không gian học tập.'
+      'Chia sẻ nhận xét kèm ảnh thực tế hoặc báo nhanh các vấn đề về ổ điện, điều hòa, bàn ghế để cơ sở xử lý kịp thời.'
   }
 ];
 
@@ -570,15 +587,15 @@ function getSeatStatusInfo(used: number, total: number) {
     return {
       level: 'rose',
       label: 'Hết chỗ',
-      subLabel: 'Đã kín 100% công suất chỗ ngồi',
+      subLabel: 'Hiện đã kín chỗ',
       occupancyRate,
       available,
       used: safeUsed,
       total: safeTotal,
       badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
       dotColor: 'bg-rose-500',
-      barColor: 'bg-gradient-to-r from-rose-500 to-red-600',
-      barTrack: 'bg-rose-100/80',
+      barColor: 'bg-rose-600',
+      barTrack: 'bg-zinc-200/75',
       cardAccentBorder: 'border-rose-200',
       softBg: 'bg-rose-50/70',
       textAccent: 'text-rose-600',
@@ -590,15 +607,15 @@ function getSeatStatusInfo(used: number, total: number) {
     return {
       level: 'rose',
       label: 'Gần kín chỗ',
-      subLabel: 'Tỷ lệ lấp đầy > 85% • Khá ít chỗ trống',
+      subLabel: 'Chỉ còn ít chỗ trống',
       occupancyRate,
       available,
       used: safeUsed,
       total: safeTotal,
       badgeBg: 'bg-rose-50 text-rose-700 border-rose-200',
       dotColor: 'bg-rose-500',
-      barColor: 'bg-gradient-to-r from-rose-500 to-red-500',
-      barTrack: 'bg-rose-100/80',
+      barColor: 'bg-rose-500',
+      barTrack: 'bg-zinc-200/75',
       cardAccentBorder: 'border-rose-200',
       softBg: 'bg-rose-50/70',
       textAccent: 'text-rose-600',
@@ -609,19 +626,19 @@ function getSeatStatusInfo(used: number, total: number) {
   if (ratio > 60) {
     return {
       level: 'amber',
-      label: 'Tương đối đông',
-      subLabel: 'Tỷ lệ lấp đầy 61% – 85% • Vẫn còn chỗ ngồi',
+      label: 'Khá đông',
+      subLabel: 'Vẫn còn chỗ ngồi',
       occupancyRate,
       available,
       used: safeUsed,
       total: safeTotal,
       badgeBg: 'bg-amber-50 text-amber-700 border-amber-200',
       dotColor: 'bg-amber-500',
-      barColor: 'bg-gradient-to-r from-amber-400 to-orange-500',
-      barTrack: 'bg-amber-100/80',
+      barColor: 'bg-amber-500',
+      barTrack: 'bg-zinc-200/75',
       cardAccentBorder: 'border-amber-200',
       softBg: 'bg-amber-50/70',
-      textAccent: 'text-amber-600',
+      textAccent: 'text-amber-700',
       icon: AlertTriangle
     };
   }
@@ -629,18 +646,18 @@ function getSeatStatusInfo(used: number, total: number) {
   return {
     level: 'emerald',
     label: 'Còn nhiều chỗ',
-    subLabel: 'Tỷ lệ lấp đầy ≤ 60% • Không gian thoáng đãng',
+    subLabel: 'Không gian thoáng',
     occupancyRate,
     available,
     used: safeUsed,
     total: safeTotal,
-    badgeBg: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dotColor: 'bg-emerald-500',
-    barColor: 'bg-gradient-to-r from-emerald-500 to-teal-500',
-    barTrack: 'bg-emerald-100/80',
+    badgeBg: 'bg-emerald-50 text-[#165b40] border-emerald-200',
+    dotColor: 'bg-emerald-600',
+    barColor: 'bg-[#165b40]',
+    barTrack: 'bg-zinc-200/75',
     cardAccentBorder: 'border-emerald-200',
     softBg: 'bg-emerald-50/70',
-    textAccent: 'text-emerald-600',
+    textAccent: 'text-[#165b40]',
     icon: CheckCircle2
   };
 }
@@ -736,30 +753,61 @@ function LiveCameraModal({
     };
   }, [facingMode, startCamera]);
 
+  const [isFlashing, setIsFlashing] = useState(false);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onClose]);
+
   const handleSnap = () => {
     if (!videoRef.current || !isReady) return;
+    setIsFlashing(true);
     const compressedJpeg = compressDataUrlUnder60KB(videoRef.current, 320, 400);
     if (compressedJpeg) {
-      onCapture(compressedJpeg);
-      onClose();
+      setTimeout(() => {
+        onCapture(compressedJpeg);
+        onClose();
+      }, 120);
+    } else {
+      setIsFlashing(false);
     }
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl">
+    <motion.div
+      variants={modalBackdropVariants}
+      initial="initial"
+      animate="animate"
+      exit="exit"
+      onClick={onClose}
+      className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4"
+    >
+      <motion.div
+        variants={modalPanelVariants}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="bg-slate-900 border border-slate-700/90 rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl"
+      >
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 text-white">
           <div className="flex items-center gap-2 text-sm font-bold">
             <Camera className="w-4 h-4 text-emerald-400" />
             <span>Chụp ảnh chân dung đối chiếu</span>
           </div>
-          <button
+          <motion.button
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 cursor-pointer"
+            className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
-          </button>
+          </motion.button>
         </div>
 
         <div className="p-4">
@@ -776,6 +824,18 @@ function LiveCameraModal({
                 muted
                 className="w-full h-full object-cover"
               />
+              {/* Shutter flash overlay */}
+              <AnimatePresence>
+                {isFlashing && (
+                  <motion.div
+                    initial={{ opacity: 0.9 }}
+                    animate={{ opacity: 0 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.22 }}
+                    className="absolute inset-0 bg-white pointer-events-none z-20"
+                  />
+                )}
+              </AnimatePresence>
               {/* Visual framing guide */}
               <div className="absolute inset-0 pointer-events-none flex items-center justify-center p-6">
                 <div className="w-44 h-56 border-2 border-dashed border-emerald-400/80 rounded-full flex items-end justify-center pb-3 bg-slate-950/15">
@@ -788,41 +848,44 @@ function LiveCameraModal({
           )}
 
           <div className="flex items-center justify-between gap-3 mt-4">
-            <button
+            <motion.button
+              whileTap={{ scale: 0.96 }}
               type="button"
               onClick={() =>
                 setFacingMode((prev) => (prev === 'environment' ? 'user' : 'environment'))
               }
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
             >
               <SwitchCamera className="w-4 h-4 text-emerald-400" />
               <span>Đổi Camera Trước/Sau</span>
-            </button>
+            </motion.button>
 
             <div className="flex items-center gap-2">
-              <button
+              <motion.button
+                whileTap={{ scale: 0.96 }}
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition-colors cursor-pointer"
               >
                 Hủy
-              </button>
+              </motion.button>
               {!cameraError && (
-                <button
+                <motion.button
+                  whileTap={{ scale: 0.96 }}
                   type="button"
                   disabled={!isReady}
                   onClick={handleSnap}
-                  className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold shadow-md cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#165b40] hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  <Camera className="w-4 h-4" />
-                  <span>Chụp & Nén &lt;60KB</span>
-                </button>
+                  <Camera className="w-3.5 h-3.5" />
+                  <span>Chụp ảnh</span>
+                </motion.button>
               )}
             </div>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
@@ -838,77 +901,53 @@ function BranchVisualBanner({
   reviewCount: number;
 }) {
   return (
-    <div className="relative h-36 sm:h-40 w-full overflow-hidden bg-[#144d36] select-none">
+    <div className="relative h-40 sm:h-44 w-full overflow-hidden bg-zinc-900 select-none">
       {branch.coverImg ? (
         <img
           src={branch.coverImg}
           alt={branch.name}
           referrerPolicy="no-referrer"
-          className="absolute inset-0 w-full h-full object-cover"
+          className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
         />
       ) : (
         <div
           className="absolute inset-0 w-full h-full"
           style={{
-            background:
-              'linear-gradient(135deg, #165b40 0%, #11422f 55%, #0f2922 100%)'
+            background: 'linear-gradient(135deg, #165b40 0%, #103f2d 100%)'
           }}
-        >
-          <svg
-            className="absolute inset-0 w-full h-full opacity-15"
-            viewBox="0 0 400 160"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
-            preserveAspectRatio="none"
-          >
-            <path
-              d="M0 40H400M0 80H400M0 120H400M80 0V160M160 0V160M240 0V160M320 0V160"
-              stroke="white"
-              strokeWidth="1"
-            />
-          </svg>
-        </div>
+        />
       )}
 
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/85 via-slate-950/35 to-slate-950/20" />
+      <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/85 via-zinc-950/25 to-transparent" />
 
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-1.5 p-3 sm:p-3.5">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-black/45 text-white backdrop-blur-xs border border-white/15 whitespace-nowrap">
-            Khu {branch.code}
-          </span>
-          {reviewCount > 0 && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-400 text-slate-950 whitespace-nowrap">
-              <Star className="w-3 h-3 fill-slate-950 shrink-0" />
-              <span className="font-mono">{avgRating}</span>
-              <span className="text-[10px] font-medium opacity-80">({reviewCount})</span>
-            </span>
-          )}
-        </div>
-
-        {isBestChoice && (
-          <div className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-600/95 text-white border border-emerald-400/30 whitespace-nowrap">
-            <CheckCircle2 className="w-3 h-3 shrink-0" />
-            <span>Nhiều chỗ trống nhất</span>
-          </div>
-        )}
-      </div>
-
-      <div className="absolute bottom-0 inset-x-0 p-3 sm:p-4 flex items-end justify-between gap-2">
+      <div className="absolute bottom-0 inset-x-0 p-4 flex items-end justify-between gap-3">
         <div className="min-w-0 flex-1">
-          <h3 className="text-base sm:text-lg font-bold text-white tracking-tight flex flex-wrap items-center gap-2">
-            <span className="truncate">{branch.name}</span>
-            <span className="text-[11px] font-mono font-semibold text-emerald-200 bg-white/15 px-2 py-0.5 rounded whitespace-nowrap shrink-0">
-              {branch.total} chỗ
-            </span>
+          <div className="flex items-center gap-2 text-[11px] font-medium text-zinc-300 mb-0.5">
+            <span>Khu {branch.code}</span>
+            {reviewCount > 0 && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="inline-flex items-center gap-1 text-amber-300 font-mono">
+                  <Star className="w-3 h-3 fill-amber-300 shrink-0" />
+                  {avgRating} ({reviewCount})
+                </span>
+              </>
+            )}
+            {isBestChoice && (
+              <>
+                <span aria-hidden="true">·</span>
+                <span className="text-emerald-300 font-semibold">Trống nhiều nhất</span>
+              </>
+            )}
+          </div>
+          <h3 className="text-base sm:text-lg font-semibold text-white tracking-tight truncate">
+            {branch.name}
           </h3>
-          <p className="text-[11px] text-slate-200/90 line-clamp-1 mt-0.5">{branch.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-1 text-[11px] font-mono text-slate-200 bg-black/40 px-2 py-0.5 rounded border border-white/10 shrink-0 whitespace-nowrap">
-          <Clock className="w-3 h-3 text-emerald-300 shrink-0" />
-          <span>{branch.updatedAt}</span>
-        </div>
+        <span className="text-[11px] font-mono text-zinc-300 shrink-0 whitespace-nowrap">
+          {branch.updatedAt}
+        </span>
       </div>
     </div>
   );
@@ -958,8 +997,18 @@ function UseatifyMainApp() {
         setNavDropdownOpen(false);
       }
     };
+    const handleEsc = (ev: KeyboardEvent) => {
+      if (ev.key === 'Escape') {
+        setNavDropdownOpen(false);
+        setLightboxPhoto(null);
+      }
+    };
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleEsc);
+    };
   }, []);
 
   useEffect(() => {
@@ -1987,7 +2036,7 @@ function UseatifyMainApp() {
       const portraitDataUrl = await resizeImageToDataURL(file, 320, 400, 'cover');
       setStuRegPortraitPhoto(portraitDataUrl);
       setStuRegNotice(null);
-      showToast('Đã tải & nén ảnh thẻ chân dung (< 60KB) thành công!');
+      showToast('Đã tải ảnh chân dung.');
     } catch (err: any) {
       setStuRegNotice({
         type: 'error',
@@ -3066,218 +3115,294 @@ function UseatifyMainApp() {
   }, [currentStudent, entryRequests, nowTick]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-emerald-600 selection:text-white pb-20">
+    <div className="min-h-screen bg-[#fafafa] text-zinc-900 flex flex-col font-sans selection:bg-[#165b40] selection:text-white pb-16">
       {/* ====================================================================
           LIVE WEBRTC CAMERA MODAL FOR STUDENT PASS REGISTRATION
       ==================================================================== */}
-      {liveCameraTarget && (
-        <LiveCameraModal
-          onClose={() => setLiveCameraTarget(null)}
-          onCapture={(compressedJpeg) => {
-            setStuRegPortraitPhoto(compressedJpeg);
-            setStuRegNotice(null);
-            showToast('Đã chụp & nén ảnh chân dung (< 60KB) thành công!');
-          }}
-        />
-      )}
+      <AnimatePresence>
+        {liveCameraTarget && (
+          <LiveCameraModal
+            key="live-camera-modal"
+            onClose={() => setLiveCameraTarget(null)}
+            onCapture={(compressedJpeg) => {
+              setStuRegPortraitPhoto(compressedJpeg);
+              setStuRegNotice(null);
+              showToast('Đã chụp ảnh chân dung.');
+            }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* ====================================================================
           LIGHTBOX MODAL FOR FULL-SIZE PHOTO (STRICTLY CENTERED ON SCREEN)
       ==================================================================== */}
-      {lightboxPhoto && (
-        <div
-          onClick={() => setLightboxPhoto(null)}
-          className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative max-w-2xl w-full bg-slate-900 rounded-2xl overflow-hidden border border-white/15 shadow-2xl flex flex-col"
+      <AnimatePresence>
+        {lightboxPhoto && (
+          <motion.div
+            key="lightbox-modal"
+            variants={modalBackdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            onClick={() => setLightboxPhoto(null)}
+            className="fixed inset-0 z-50 bg-zinc-950/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
           >
-            <div className="flex items-center justify-between px-4 sm:px-5 py-3 border-b border-white/10 text-white">
-              <div className="text-xs sm:text-sm font-semibold flex items-center gap-2 min-w-0">
-                <Camera className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="truncate">{lightboxPhoto.caption}</span>
+            <motion.div
+              variants={modalPanelVariants}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-2xl w-full bg-zinc-900 rounded-xl overflow-hidden border border-zinc-800 shadow-2xl flex flex-col"
+            >
+              <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-800 text-zinc-100">
+                <span className="text-xs sm:text-sm font-medium truncate pr-4">
+                  {lightboxPhoto.caption}
+                </span>
+                <motion.button
+                  whileTap={{ scale: 0.92 }}
+                  type="button"
+                  onClick={() => setLightboxPhoto(null)}
+                  className="p-1.5 rounded-md bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition-colors cursor-pointer shrink-0"
+                >
+                  <X className="w-4 h-4" />
+                </motion.button>
               </div>
-              <button
-                type="button"
-                onClick={() => setLightboxPhoto(null)}
-                className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer shrink-0"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-4 sm:p-6 bg-slate-950/90 flex items-center justify-center min-h-[260px] max-h-[80vh]">
-              <img
-                src={lightboxPhoto.src}
-                alt={lightboxPhoto.caption}
-                referrerPolicy="no-referrer"
-                className="block mx-auto max-h-[72vh] max-w-full w-auto h-auto object-contain rounded-lg shadow-md"
-              />
-            </div>
-          </div>
-        </div>
-      )}
+              <div className="p-4 sm:p-5 bg-zinc-950 flex items-center justify-center min-h-[260px] max-h-[80vh]">
+                <motion.img
+                  initial={{ opacity: 0, scale: 0.97 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                  src={lightboxPhoto.src}
+                  alt={lightboxPhoto.caption}
+                  referrerPolicy="no-referrer"
+                  className="block mx-auto max-h-[72vh] max-w-full w-auto h-auto object-contain rounded-lg"
+                />
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ====================================================================
           FLOATING TOAST NOTIFICATION
       ==================================================================== */}
-      {toastMessage && (
-        <div className="fixed top-20 right-3 left-3 sm:left-auto sm:right-5 z-50 sm:max-w-sm">
-          <div
-            className={`flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium ${
-              toastMessage.type === 'error'
-                ? 'bg-rose-950 text-rose-100 border-rose-800'
-                : 'bg-slate-900 text-white border-slate-800'
-            }`}
+      <AnimatePresence mode="wait">
+        {toastMessage && (
+          <motion.div
+            key={toastMessage.id}
+            initial={{ opacity: 0, y: -12, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={SHEET_SPRING}
+            className="fixed top-16 right-4 left-4 sm:left-auto sm:right-5 z-50 sm:max-w-sm pointer-events-none"
           >
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span className="leading-snug">{toastMessage.msg}</span>
-          </div>
-        </div>
-      )}
+            <div
+              className={`pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-lg shadow-lg border text-xs sm:text-[13px] font-medium ${
+                toastMessage.type === 'error'
+                  ? 'bg-rose-950 text-rose-50 border-rose-800'
+                  : 'bg-zinc-900 text-zinc-50 border-zinc-800'
+              }`}
+            >
+              {toastMessage.type === 'error' ? (
+                <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+              )}
+              <span className="leading-snug">{toastMessage.msg}</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* ====================================================================
-          TOP HEADER: USEATIFY LOGO + SLOGAN BAR & TOP-RIGHT DROPDOWN SELECTOR
+          TOP NAVIGATION BAR (CLEAN 3-ZONE NOTION / LINEAR HEADER)
       ==================================================================== */}
-      <header className="sticky top-0 z-40 bg-[#fbf6f0] border-b border-[#e8dfd1]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center md:justify-between py-2.5 sm:py-3 gap-2.5 md:gap-4">
-            {/* Brand Identity (Official Logo + Balanced Slogan on Mobile & Laptop) */}
-            <div className="flex flex-col sm:flex-row items-center sm:items-center gap-1.5 sm:gap-4 min-w-0">
-              <div
-                onClick={() => {
-                  setActiveTab('guest');
-                  setNavDropdownOpen(false);
-                }}
-                className="flex items-center justify-center cursor-pointer shrink-0"
-                title="USEATIFY – Find your space, embrace your pace"
-              >
-                <UseatifyBrandLogo className="h-10 sm:h-12 w-auto" />
-              </div>
+      <header className="sticky top-0 z-40 bg-white/92 backdrop-blur-md border-b border-zinc-200/90">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-4 sm:gap-8 h-14 sm:h-15">
+            {/* Zone 1: Brand Wordmark */}
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('guest');
+                setNavDropdownOpen(false);
+              }}
+              className="flex items-center cursor-pointer shrink-0 rounded-md focus-visible:outline-none"
+              title="USEATIFY – ULIS Homies"
+            >
+              <UseatifyBrandLogo className="h-8 sm:h-9 w-auto" />
+            </button>
 
-              <div className="flex items-center justify-center gap-1.5 sm:gap-2.5 w-full sm:w-auto min-w-0">
-                <span className="w-4 sm:w-8 h-[2px] bg-[#e07b18]/85 rounded-full shrink-0" />
-                <span className="text-[#d96b0c] text-[9px] sm:text-[11px] leading-none select-none shrink-0">
-                  ◆
-                </span>
-                <span className="font-heading italic font-bold text-[12.5px] sm:text-[15px] lg:text-[16px] text-[#2b3748] tracking-tight whitespace-nowrap">
-                  {siteConfig.slogan}
-                </span>
-                <span className="text-[#d96b0c] text-[9px] sm:text-[11px] leading-none select-none shrink-0">
-                  ◆
-                </span>
-                <span className="w-4 sm:w-8 h-[2px] bg-[#e07b18]/85 rounded-full shrink-0" />
-              </div>
-            </div>
-
-            {/* Category Button + Downward Arrow Dropdown */}
-            <div ref={navDropdownRef} className="relative w-full md:w-auto shrink-0">
+            {/* Zone 2: Clean Desktop Horizontal Navigation */}
+            <nav className="hidden md:flex items-center gap-7 h-full">
               <button
                 type="button"
-                onClick={() => setNavDropdownOpen((prev) => !prev)}
-                className="w-full md:w-auto inline-flex items-center justify-between md:justify-center gap-2.5 px-4 py-2.5 rounded-xl bg-[#165b40] hover:bg-[#124b35] text-white text-xs sm:text-sm font-heading font-semibold shadow-xs transition-colors cursor-pointer"
+                onClick={() => setActiveTab('guest')}
+                className={`relative h-full inline-flex items-center text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'guest'
+                    ? 'text-zinc-950 font-semibold'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
               >
-                <div className="flex items-center gap-2 min-w-0">
-                  {activeTab === 'guest' && (
-                    <>
-                      <Eye className="w-4 h-4 text-emerald-200 shrink-0" />
-                      <span className="truncate font-heading">Tra cứu chỗ ngồi Homies</span>
-                    </>
-                  )}
-                  {activeTab === 'student_pass' && (
-                    <>
-                      <IdCard className="w-4 h-4 text-amber-300 shrink-0" />
-                      <span className="truncate font-heading">Thẻ Sinh Viên Số (Student Pass)</span>
-                    </>
-                  )}
-                  {activeTab === 'staff' && (
-                    <>
-                      <ShieldCheck className="w-4 h-4 text-emerald-200 shrink-0" />
-                      <span className="truncate font-heading">Quản trị viên (Staff)</span>
-                      {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-rose-500 text-white shrink-0">
-                          {pendingEntryRequestsCountForRole + pendingStudentAccountsCount}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </div>
-
-                <ChevronDown
-                  className={`w-4 h-4 text-emerald-100 transition-transform duration-200 shrink-0 ${
-                    navDropdownOpen ? 'rotate-180' : ''
-                  }`}
-                />
+                <span>Chỗ ngồi</span>
+                {activeTab === 'guest' && (
+                  <motion.span
+                    layoutId="topNavUnderline"
+                    transition={QUICK_SPRING}
+                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[#165b40]"
+                  />
+                )}
               </button>
 
-              {/* 3-Item Dropdown Menu */}
-              {navDropdownOpen && (
-                <div className="absolute left-0 right-0 md:left-auto md:right-0 mt-1.5 w-full md:w-80 bg-white rounded-xl shadow-xl border border-[#e8dfd1] p-1.5 z-50 space-y-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('guest');
-                      setNavDropdownOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-xs sm:text-sm font-heading font-semibold transition-colors cursor-pointer ${
-                      activeTab === 'guest'
-                        ? 'bg-emerald-50 text-[#165b40]'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Eye className="w-4 h-4 text-[#165b40] shrink-0" />
-                      <span className="font-heading">Tra cứu chỗ ngồi Homies</span>
-                    </div>
-                    {activeTab === 'guest' && <Check className="w-4 h-4 text-[#165b40]" />}
-                  </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('student_pass')}
+                className={`relative h-full inline-flex items-center text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'student_pass'
+                    ? 'text-zinc-950 font-semibold'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                <span>Thẻ sinh viên số</span>
+                {activeTab === 'student_pass' && (
+                  <motion.span
+                    layoutId="topNavUnderline"
+                    transition={QUICK_SPRING}
+                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[#165b40]"
+                  />
+                )}
+              </button>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('student_pass');
-                      setNavDropdownOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-xs sm:text-sm font-heading font-semibold transition-colors cursor-pointer ${
-                      activeTab === 'student_pass'
-                        ? 'bg-emerald-50 text-[#165b40]'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <IdCard className="w-4 h-4 text-[#165b40] shrink-0" />
-                      <span className="font-heading">Thẻ Sinh Viên Số (Student Pass)</span>
-                    </div>
-                    {activeTab === 'student_pass' && <Check className="w-4 h-4 text-[#165b40]" />}
-                  </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab('staff')}
+                className={`relative h-full inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  activeTab === 'staff'
+                    ? 'text-zinc-950 font-semibold'
+                    : 'text-zinc-500 hover:text-zinc-900'
+                }`}
+              >
+                <span>Quản trị</span>
+                {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
+                  <span className="font-mono text-[11px] font-semibold text-rose-600">
+                    ({pendingEntryRequestsCountForRole + pendingStudentAccountsCount})
+                  </span>
+                )}
+                {activeTab === 'staff' && (
+                  <motion.span
+                    layoutId="topNavUnderline"
+                    transition={QUICK_SPRING}
+                    className="absolute bottom-0 inset-x-0 h-[2px] bg-[#165b40]"
+                  />
+                )}
+              </button>
+            </nav>
 
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('staff');
-                      setNavDropdownOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-lg text-left text-xs sm:text-sm font-heading font-semibold transition-colors cursor-pointer ${
-                      activeTab === 'staff'
-                        ? 'bg-emerald-50 text-[#165b40]'
-                        : 'text-slate-700 hover:bg-slate-50'
-                    }`}
+            {/* Zone 3: Desktop Primary Action & Mobile Compact Menu */}
+            <div className="flex items-center gap-2 shrink-0">
+              <motion.button
+                whileTap={{ scale: 0.97 }}
+                type="button"
+                onClick={() => setActiveTab('student_pass')}
+                className="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#165b40] hover:bg-[#124b35] text-white text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <span>{currentStudent ? `SV ${currentStudent.studentCode}` : 'Xin mã ra vào'}</span>
+              </motion.button>
+
+              {/* Mobile Compact Switcher */}
+              <div ref={navDropdownRef} className="relative md:hidden">
+                <motion.button
+                  type="button"
+                  whileTap={{ scale: 0.97 }}
+                  onClick={() => setNavDropdownOpen((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-zinc-200 bg-zinc-50 hover:bg-zinc-100 text-zinc-900 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  <span>
+                    {activeTab === 'guest'
+                      ? 'Chỗ ngồi'
+                      : activeTab === 'student_pass'
+                      ? 'Thẻ sinh viên'
+                      : 'Quản trị'}
+                  </span>
+                  <motion.span
+                    animate={{ rotate: navDropdownOpen ? 180 : 0 }}
+                    transition={QUICK_SPRING}
+                    className="inline-flex"
                   >
-                    <div className="flex items-center gap-2.5">
-                      <ShieldCheck className="w-4 h-4 text-[#165b40] shrink-0" />
-                      <span className="font-heading">Quản trị viên (Staff)</span>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
-                        <span className="px-1.5 py-0.5 text-[10px] font-mono font-bold rounded-full bg-rose-500 text-white">
-                          {pendingEntryRequestsCountForRole + pendingStudentAccountsCount}
-                        </span>
-                      )}
-                      {activeTab === 'staff' && <Check className="w-4 h-4 text-[#165b40]" />}
-                    </div>
-                  </button>
-                </div>
-              )}
+                    <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />
+                  </motion.span>
+                </motion.button>
+
+                <AnimatePresence>
+                  {navDropdownOpen && (
+                    <motion.div
+                      key="nav-dropdown"
+                      variants={dropdownVariants}
+                      initial="initial"
+                      animate="animate"
+                      exit="exit"
+                      style={{ transformOrigin: 'top right' }}
+                      className="absolute right-0 mt-1.5 w-56 bg-white rounded-lg shadow-lg border border-zinc-200 p-1 z-50 space-y-0.5"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('guest');
+                          setNavDropdownOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
+                          activeTab === 'guest'
+                            ? 'bg-zinc-100 text-zinc-950 font-semibold'
+                            : 'text-zinc-600 hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span>Tra cứu chỗ ngồi</span>
+                        {activeTab === 'guest' && <Check className="w-3.5 h-3.5 text-[#165b40]" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('student_pass');
+                          setNavDropdownOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
+                          activeTab === 'student_pass'
+                            ? 'bg-zinc-100 text-zinc-950 font-semibold'
+                            : 'text-zinc-600 hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span>Thẻ sinh viên số</span>
+                        {activeTab === 'student_pass' && <Check className="w-3.5 h-3.5 text-[#165b40]" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveTab('staff');
+                          setNavDropdownOpen(false);
+                        }}
+                        className={`w-full flex items-center justify-between px-3 py-2 rounded-md text-left text-xs font-medium transition-colors cursor-pointer ${
+                          activeTab === 'staff'
+                            ? 'bg-zinc-100 text-zinc-950 font-semibold'
+                            : 'text-zinc-600 hover:bg-zinc-50'
+                        }`}
+                      >
+                        <span>Quản trị viên</span>
+                        <div className="flex items-center gap-1.5">
+                          {(pendingEntryRequestsCountForRole > 0 || pendingStudentAccountsCount > 0) && (
+                            <span className="text-[11px] font-mono font-semibold text-rose-600">
+                              {pendingEntryRequestsCountForRole + pendingStudentAccountsCount}
+                            </span>
+                          )}
+                          {activeTab === 'staff' && <Check className="w-3.5 h-3.5 text-[#165b40]" />}
+                        </div>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             </div>
           </div>
         </div>
@@ -3286,18 +3411,31 @@ function UseatifyMainApp() {
       {/* ====================================================================
           MAIN CONTENT VIEWPORT
       ==================================================================== */}
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-9">
+        <AnimatePresence mode="wait">
         {/* ==================================================================
             TAB 1: GUEST MODE (REAL-TIME SEAT LOOKUP, WHY CHOOSE, 5-STAR REVIEWS & SUGGESTION BOX)
         ================================================================== */}
         {activeTab === 'guest' && (
-          <div className="space-y-8 sm:space-y-10">
+          <motion.div
+            key="tab-guest"
+            variants={tabContentVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="space-y-8 sm:space-y-10"
+          >
             {/* Hero & Campus Summary Bar */}
-            <section className="bg-[#165b40] rounded-2xl p-5 sm:p-7 text-white shadow-xs border border-emerald-900/20">
-              <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+            <section className="relative overflow-hidden bg-gradient-to-br from-[#165b40] via-[#14533a] to-[#0f3f2c] rounded-2xl p-5 sm:p-7 text-white shadow-sm border border-emerald-900/20">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl"
+              />
+              <div className="relative flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
                 <div className="max-w-2xl space-y-2">
-                  <div className="text-xs font-medium text-emerald-200">
-                    Trường Đại học Ngoại ngữ – ĐHQGHN (ULIS) · Cập nhật lúc {lastSyncedTime}
+                  <div className="text-xs font-medium text-emerald-200/95">
+                    Trường Đại học Ngoại ngữ – ĐHQGHN (ULIS) · Cập nhật lúc{' '}
+                    <span className="font-mono font-semibold text-white">{lastSyncedTime}</span>
                   </div>
                   <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold tracking-tight leading-snug">
                     Tra cứu chỗ ngồi Homies &amp; Thẻ Sinh Viên Số
@@ -3308,7 +3446,7 @@ function UseatifyMainApp() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('student_pass')}
-                      className="underline font-semibold text-amber-300 hover:text-amber-200 cursor-pointer"
+                      className="underline decoration-amber-300/70 underline-offset-4 font-semibold text-amber-300 hover:text-amber-200 transition-colors cursor-pointer"
                     >
                       Thẻ sinh viên số (Student Pass)
                     </button>
@@ -3317,13 +3455,13 @@ function UseatifyMainApp() {
                 </div>
 
                 {/* Campus Total KPI Strip */}
-                <div className="grid grid-cols-3 gap-1 sm:gap-3 bg-white/10 p-3 sm:p-4 rounded-xl border border-white/15 shrink-0">
+                <div className="grid grid-cols-3 gap-1 sm:gap-3 bg-white/10 backdrop-blur-xs p-3 sm:p-4 rounded-xl border border-white/15 shrink-0">
                   <div className="text-center px-2 sm:px-4 min-w-0">
                     <div className="text-[11px] sm:text-xs text-emerald-100 font-semibold leading-snug">
                       Tổng sức chứa
                     </div>
                     <div className="text-xl sm:text-2xl font-mono font-bold text-white mt-0.5">
-                      {campusTotals.totalSeats}
+                      <AnimatedNumber value={campusTotals.totalSeats} />
                     </div>
                     <div className="text-[10px] sm:text-[11px] text-emerald-200/85 leading-snug mt-0.5">
                       4 cơ sở ULIS
@@ -3334,7 +3472,7 @@ function UseatifyMainApp() {
                       Đang sử dụng
                     </div>
                     <div className="text-xl sm:text-2xl font-mono font-bold text-amber-300 mt-0.5">
-                      {campusTotals.totalUsed}
+                      <AnimatedNumber value={campusTotals.totalUsed} />
                     </div>
                     <div className="text-[10px] sm:text-[11px] text-emerald-200/85 leading-snug mt-0.5">
                       chỗ đang ngồi
@@ -3345,7 +3483,7 @@ function UseatifyMainApp() {
                       Còn trống
                     </div>
                     <div className="text-xl sm:text-2xl font-mono font-bold text-emerald-300 mt-0.5">
-                      {campusTotals.totalAvailable}
+                      <AnimatedNumber value={campusTotals.totalAvailable} />
                     </div>
                     <div className="text-[10px] sm:text-[11px] text-emerald-200/85 leading-snug mt-0.5">
                       chỗ trống hiện tại
@@ -3366,23 +3504,30 @@ function UseatifyMainApp() {
                     Số liệu được nhân viên trực tại từng cơ sở cập nhật trực tiếp và đồng bộ tức thời
                   </p>
                 </div>
-                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs font-bold">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs font-semibold text-slate-600">
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700 whitespace-nowrap">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                    <span>≤60%: Còn nhiều chỗ</span>
+                    <span>≤60% Còn nhiều chỗ</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200 whitespace-nowrap">
+                  <span className="text-slate-300 hidden sm:inline" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5 text-amber-700 whitespace-nowrap">
                     <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                    <span>61–85%: Tương đối đông</span>
+                    <span>61–85% Tương đối đông</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
+                  <span className="text-slate-300 hidden sm:inline" aria-hidden="true">·</span>
+                  <span className="inline-flex items-center gap-1.5 text-rose-700 whitespace-nowrap">
                     <span className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
-                    <span>&gt;85%: Gần kín / Hết chỗ</span>
+                    <span>&gt;85% Gần kín / Hết chỗ</span>
                   </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <motion.div
+                variants={staggerContainerVariants}
+                initial="hidden"
+                animate="visible"
+                className="grid grid-cols-1 md:grid-cols-2 gap-6"
+              >
                 {branchesList.map((branch) => {
                   const status = getSeatStatusInfo(branch.used, branch.total);
                   const StatusIcon = status.icon;
@@ -3391,9 +3536,12 @@ function UseatifyMainApp() {
                   const ratingObj = branchRatingsMap[branch.id] || { count: 0, avg: null };
 
                   return (
-                    <div
+                    <motion.div
                       key={branch.id}
-                      className="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden flex flex-col justify-between transition-all hover:shadow-md"
+                      variants={staggerItemVariants}
+                      whileHover={{ y: -3 }}
+                      transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                      className="group bg-white rounded-2xl border border-slate-200/90 hover:border-emerald-300/80 shadow-xs hover:shadow-md overflow-hidden flex flex-col justify-between transition-[border-color,box-shadow] duration-200"
                     >
                       <div>
                         <BranchVisualBanner
@@ -3417,8 +3565,8 @@ function UseatifyMainApp() {
                                   {status.subLabel}
                                 </span>
                               </div>
-                              <span className="text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0">
-                                {status.occupancyRate}% lấp đầy
+                              <span className="text-xs font-mono font-bold text-slate-700 whitespace-nowrap shrink-0 tabular-nums">
+                                <AnimatedNumber value={status.occupancyRate} />% lấp đầy
                               </span>
                             </div>
                             <div className="sm:hidden text-[11px] text-slate-500 font-medium">
@@ -3426,38 +3574,37 @@ function UseatifyMainApp() {
                             </div>
                           </div>
 
-                          {/* Occupancy Bar */}
-                          <div className={`w-full h-3 rounded-full overflow-hidden ${status.barTrack}`}>
-                            <div
-                              className={`h-full rounded-full transition-all duration-300 ${status.barColor}`}
-                              style={{ width: `${Math.min(100, status.occupancyRate)}%` }}
-                            />
-                          </div>
+                          {/* Occupancy Bar (Compositor-only scaleX) */}
+                          <OccupancyBar
+                            occupancyRate={status.occupancyRate}
+                            barColor={status.barColor}
+                            barTrack={status.barTrack}
+                          />
 
                           {/* 3-Column Seat Numbers */}
                           <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-1">
-                            <div className="bg-slate-50 rounded-xl px-2 py-2.5 sm:p-3 border border-slate-200/70 text-center min-w-0">
+                            <div className="bg-slate-50/90 rounded-xl px-2 py-2.5 sm:p-3 border border-slate-200/70 text-center min-w-0">
                               <div className="text-[11px] sm:text-xs text-slate-500 font-medium leading-snug">
                                 Tổng số chỗ
                               </div>
                               <div className="text-lg sm:text-xl font-mono font-extrabold text-slate-900 mt-0.5">
-                                {status.total}
+                                <AnimatedNumber value={status.total} />
                               </div>
                             </div>
-                            <div className="bg-slate-50 rounded-xl px-2 py-2.5 sm:p-3 border border-slate-200/70 text-center min-w-0">
+                            <div className="bg-slate-50/90 rounded-xl px-2 py-2.5 sm:p-3 border border-slate-200/70 text-center min-w-0">
                               <div className="text-[11px] sm:text-xs text-slate-500 font-medium leading-snug">
                                 Đang sử dụng
                               </div>
                               <div className="text-lg sm:text-xl font-mono font-extrabold text-slate-800 mt-0.5">
-                                {status.used}
+                                <AnimatedNumber value={status.used} />
                               </div>
                             </div>
-                            <div className={`${status.softBg} rounded-xl px-2 py-2.5 sm:p-3 border ${status.cardAccentBorder} text-center min-w-0`}>
+                            <div className={`${status.softBg} rounded-xl px-2 py-2.5 sm:p-3 border ${status.cardAccentBorder} text-center min-w-0 transition-colors duration-200`}>
                               <div className={`text-[11px] sm:text-xs font-bold leading-snug ${status.textAccent}`}>
                                 Chỗ còn trống
                               </div>
                               <div className={`text-lg sm:text-xl font-mono font-extrabold ${status.textAccent} mt-0.5`}>
-                                {status.available}
+                                <AnimatedNumber value={status.available} />
                               </div>
                             </div>
                           </div>
@@ -3482,37 +3629,41 @@ function UseatifyMainApp() {
                       </div>
 
                       {/* Card Footer Quick Actions */}
-                      <div className="px-4 sm:px-5 py-3 bg-slate-50 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
-                        <button
+                      <div className="px-4 sm:px-5 py-3 bg-slate-50/90 border-t border-slate-200/70 flex flex-wrap items-center justify-between gap-2">
+                        <motion.button
                           type="button"
+                          whileHover={{ x: 2 }}
+                          whileTap={{ scale: 0.97 }}
                           onClick={() => {
                             setStuSelectedBranchForEntry(branch.id);
                             setActiveTab('student_pass');
                           }}
-                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165b40] hover:text-emerald-800 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165b40] hover:text-emerald-800 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Ticket className="w-3.5 h-3.5 shrink-0" />
                           <span>Xin mã số ra vào (2 tiếng)</span>
-                        </button>
+                        </motion.button>
 
-                        <button
+                        <motion.button
                           type="button"
+                          whileHover={{ x: 2 }}
+                          whileTap={{ scale: 0.97 }}
                           onClick={() => {
                             setRevFilterBranch(branch.id);
                             setGuestCommunityTab('reviews');
                             const el = document.getElementById('community-section');
                             if (el) el.scrollIntoView({ behavior: 'smooth' });
                           }}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer whitespace-nowrap"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900 transition-colors cursor-pointer whitespace-nowrap"
                         >
                           <Star className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                           <span>Đánh giá &amp; Góp ý cơ sở</span>
-                        </button>
+                        </motion.button>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
-              </div>
+              </motion.div>
             </section>
 
             {/* WHY CHOOSE USEATIFY SECTION */}
@@ -3531,19 +3682,24 @@ function UseatifyMainApp() {
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                {WHY_CHOOSE_ITEMS.map((item) => {
+                {WHY_CHOOSE_ITEMS.map((item, idx) => {
                   const IconComp = item.icon;
                   return (
-                    <div
+                    <motion.div
                       key={item.num}
-                      className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-xs flex flex-col justify-between"
+                      initial={{ opacity: 0, y: 10 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.28, delay: idx * 0.04, ease: SMOOTH_EASE }}
+                      whileHover={{ y: -2 }}
+                      className="group p-5 sm:p-6 rounded-2xl bg-white border border-slate-200/90 hover:border-emerald-300/80 shadow-xs hover:shadow-md transition-[border-color,box-shadow] duration-200 flex flex-col justify-between"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
-                          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 flex items-center justify-center text-[#165b40]">
+                          <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 group-hover:bg-[#165b40] group-hover:text-white group-hover:border-[#165b40] flex items-center justify-center text-[#165b40] transition-colors duration-200">
                             <IconComp className="w-5 h-5" />
                           </div>
-                          <span className="font-mono text-xs font-bold text-slate-400">
+                          <span className="font-mono text-xs font-bold text-slate-400 group-hover:text-emerald-700 transition-colors">
                             {item.num}
                           </span>
                         </div>
@@ -3560,7 +3716,7 @@ function UseatifyMainApp() {
                           </p>
                         </div>
                       </div>
-                    </div>
+                    </motion.div>
                   );
                 })}
               </div>
@@ -3569,7 +3725,7 @@ function UseatifyMainApp() {
             {/* 5-STAR REVIEWS (WITH PHOTO) & GÓP Ý HOMIES */}
             <section
               id="community-section"
-              className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-xs space-y-6"
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-7 shadow-xs space-y-6"
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200 pb-4">
                 <div className="max-w-2xl space-y-1">
@@ -3585,84 +3741,406 @@ function UseatifyMainApp() {
                   </p>
                 </div>
 
-                <div className="flex flex-wrap sm:inline-flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200 shrink-0 self-start lg:self-center w-full sm:w-auto">
+                {/* Animated Segmented Control */}
+                <div className="relative flex flex-wrap sm:inline-flex items-center gap-1 bg-slate-100 p-1.5 rounded-xl border border-slate-200/90 shrink-0 self-start lg:self-center w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setGuestCommunityTab('reviews')}
-                    className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    className={`relative flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       guestCommunityTab === 'reviews'
-                        ? 'bg-[#165b40] text-white shadow-xs'
-                        : 'text-slate-700 hover:text-slate-950 hover:bg-white/60'
+                        ? 'text-white'
+                        : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >
-                    <Star className="w-3.5 h-3.5 shrink-0" />
-                    <span>Đánh giá 5 Sao ({approvedReviews.length})</span>
+                    {guestCommunityTab === 'reviews' && (
+                      <motion.span
+                        layoutId="guestCommunityTabIndicator"
+                        transition={QUICK_SPRING}
+                        className="absolute inset-0 bg-[#165b40] rounded-lg shadow-xs"
+                      />
+                    )}
+                    <Star className="w-3.5 h-3.5 shrink-0 relative z-10" />
+                    <span className="relative z-10">Đánh giá 5 Sao ({approvedReviews.length})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setGuestCommunityTab('suggestions')}
-                    className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                    className={`relative flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                       guestCommunityTab === 'suggestions'
-                        ? 'bg-[#165b40] text-white shadow-xs'
-                        : 'text-slate-700 hover:text-slate-950 hover:bg-white/60'
+                        ? 'text-white'
+                        : 'text-slate-700 hover:text-slate-950'
                     }`}
                   >
-                    <Lightbulb className="w-3.5 h-3.5 shrink-0" />
-                    <span>Góp ý Homies</span>
+                    {guestCommunityTab === 'suggestions' && (
+                      <motion.span
+                        layoutId="guestCommunityTabIndicator"
+                        transition={QUICK_SPRING}
+                        className="absolute inset-0 bg-[#165b40] rounded-lg shadow-xs"
+                      />
+                    )}
+                    <Lightbulb className="w-3.5 h-3.5 shrink-0 relative z-10" />
+                    <span className="relative z-10">Góp ý Homies</span>
                   </button>
                 </div>
               </div>
 
-              {/* SUB-TAB 1: 5-STAR REVIEW FORM + PUBLIC APPROVED REVIEWS */}
-              {guestCommunityTab === 'reviews' && (
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                  {/* Left: Submit 5-Star Review Form */}
-                  <form
-                    onSubmit={handleSubmitGuestReview}
-                    className="lg:col-span-5 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-4"
+              <AnimatePresence mode="wait" initial={false}>
+                {/* SUB-TAB 1: 5-STAR REVIEW FORM + PUBLIC APPROVED REVIEWS */}
+                {guestCommunityTab === 'reviews' && (
+                  <motion.div
+                    key="community-reviews"
+                    variants={subTabVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
                   >
-                    <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                      <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
-                      <span>Gửi đánh giá 5 sao kèm ảnh thực tế</span>
-                    </h3>
+                    {/* Left: Submit 5-Star Review Form */}
+                    <form
+                      onSubmit={handleSubmitGuestReview}
+                      className="lg:col-span-5 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200/80 space-y-4"
+                    >
+                      <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                        <span>Gửi đánh giá 5 sao kèm ảnh thực tế</span>
+                      </h3>
 
-                    {revNotice && (
-                      <div
-                        className={`p-3 rounded-xl text-xs font-medium border ${
-                          revNotice.type === 'error'
-                            ? 'bg-rose-50 text-rose-800 border-rose-200'
-                            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        }`}
-                      >
-                        {revNotice.text}
+                      <AnimatePresence>
+                        {revNotice && (
+                          <motion.div
+                            key={revNotice.text}
+                            variants={noticeVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className={`p-3 rounded-xl text-xs font-medium border ${
+                              revNotice.type === 'error'
+                                ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                            }`}
+                          >
+                            {revNotice.text}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Chọn cơ sở Homies
+                        </label>
+                        <select
+                          value={revBranchId}
+                          onChange={(e) => setRevBranchId(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800"
+                        >
+                          {branchesList.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              {b.name} ({b.address})
+                            </option>
+                          ))}
+                        </select>
                       </div>
-                    )}
 
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Chọn cơ sở Homies
-                      </label>
-                      <select
-                        value={revBranchId}
-                        onChange={(e) => setRevBranchId(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold text-slate-800"
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Tên hiển thị (Để trống nếu muốn Ẩn danh)
+                        </label>
+                        <input
+                          type="text"
+                          value={revAuthor}
+                          onChange={(e) => setRevAuthor(e.target.value)}
+                          placeholder="Mặc định: Sinh viên ULIS ẩn danh"
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Mức độ hài lòng ({revRating}/5 sao)
+                        </label>
+                        <div className="flex items-center gap-1.5">
+                          {[1, 2, 3, 4, 5].map((star) => (
+                            <motion.button
+                              key={star}
+                              type="button"
+                              whileHover={{ scale: 1.18 }}
+                              whileTap={{ scale: 0.88 }}
+                              transition={QUICK_SPRING}
+                              onMouseEnter={() => setRevHoverRating(star)}
+                              onMouseLeave={() => setRevHoverRating(0)}
+                              onClick={() => setRevRating(star)}
+                              className="p-1 cursor-pointer rounded-lg"
+                            >
+                              <Star
+                                className={`w-6 h-6 transition-colors duration-150 ${
+                                  star <= (revHoverRating || revRating)
+                                    ? 'text-amber-400 fill-amber-400'
+                                    : 'text-slate-300 fill-slate-200'
+                                }`}
+                              />
+                            </motion.button>
+                          ))}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Nội dung trải nghiệm thực tế <span className="text-rose-600">*</span>
+                        </label>
+                        <textarea
+                          rows={3}
+                          value={revContent}
+                          onChange={(e) => setRevContent(e.target.value)}
+                          placeholder="Chia sẻ về không gian, ổ cắm, điều hòa, độ yên tĩnh tại cơ sở..."
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-2">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Đính kèm ảnh chụp thực tế (Tùy chọn)
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleReviewPhotoUpload}
+                          className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 file:transition-colors cursor-pointer"
+                        />
+                        <AnimatePresence>
+                          {revPhoto && (
+                            <motion.div
+                              initial={{ opacity: 0, scale: 0.96 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.96 }}
+                              transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                              className="relative rounded-xl overflow-hidden border border-slate-200 h-32"
+                            >
+                              <img
+                                src={revPhoto}
+                                alt="Preview"
+                                className="w-full h-full object-cover"
+                              />
+                              <motion.button
+                                whileHover={{ scale: 1.08 }}
+                                whileTap={{ scale: 0.92 }}
+                                type="button"
+                                onClick={() => setRevPhoto(null)}
+                                className="absolute top-2 right-2 p-1 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-xs cursor-pointer"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </motion.button>
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                      </div>
+
+                      <motion.button
+                        whileTap={{ scale: 0.985 }}
+                        type="submit"
+                        className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
                       >
-                        {branchesList.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name} ({b.address})
-                          </option>
-                        ))}
-                      </select>
+                        Gửi đánh giá 5 sao (Kiểm duyệt trước khi hiển thị)
+                      </motion.button>
+                    </form>
+
+                    {/* Right: Approved Public Reviews Feed */}
+                    <div className="lg:col-span-7 space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-slate-600">
+                          Lọc đánh giá theo cơ sở ({filteredGuestReviews.length}):
+                        </span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setRevFilterBranch('ALL')}
+                            className={`relative px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                              revFilterBranch === 'ALL'
+                                ? 'text-white'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                            }`}
+                          >
+                            {revFilterBranch === 'ALL' && (
+                              <motion.span
+                                layoutId="guestReviewFilterBg"
+                                transition={QUICK_SPRING}
+                                className="absolute inset-0 rounded-xl bg-[#165b40]"
+                              />
+                            )}
+                            <span className="relative z-10">Tất cả ({approvedReviews.length})</span>
+                          </button>
+                          {branchesList.map((b) => (
+                            <button
+                              key={b.id}
+                              type="button"
+                              onClick={() => setRevFilterBranch(b.id)}
+                              className={`relative px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                                revFilterBranch === b.id
+                                  ? 'text-white'
+                                  : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                              }`}
+                            >
+                              {revFilterBranch === b.id && (
+                                <motion.span
+                                  layoutId="guestReviewFilterBg"
+                                  transition={QUICK_SPRING}
+                                  className="absolute inset-0 rounded-xl bg-[#165b40]"
+                                />
+                              )}
+                              <span className="relative z-10">{b.name}</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {filteredGuestReviews.length === 0 ? (
+                        <motion.div
+                          initial={{ opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          className="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-sm text-slate-500"
+                        >
+                          Chưa có đánh giá công khai nào cho cơ sở này. Hãy là người đầu tiên gửi đánh
+                          giá 5 sao ở biểu mẫu bên cạnh!
+                        </motion.div>
+                      ) : (
+                        <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+                          <AnimatePresence mode="popLayout">
+                            {filteredGuestReviews.map((rev) => (
+                              <motion.div
+                                key={rev.id}
+                                layout="position"
+                                initial={{ opacity: 0, y: 8 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                exit={{ opacity: 0, scale: 0.97 }}
+                                transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                                className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80 hover:border-slate-300/90 transition-colors space-y-2.5"
+                              >
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
+                                  <div className="flex flex-wrap items-center gap-1.5">
+                                    <span className="text-xs sm:text-sm font-bold text-slate-900">
+                                      {rev.author}
+                                    </span>
+                                    <span className="text-slate-400">·</span>
+                                    <span className="text-xs font-bold text-[#165b40]">
+                                      {branchesMap[rev.branchId]?.name}
+                                    </span>
+                                  </div>
+                                  <div className="flex items-center gap-2 shrink-0">
+                                    <StarRatingDisplay rating={rev.rating} size="w-3.5 h-3.5" />
+                                    <span className="text-[11px] font-mono text-slate-500">
+                                      {rev.createdAt}
+                                    </span>
+                                  </div>
+                                </div>
+                                <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                                  {rev.content}
+                                </p>
+                                {rev.photo && (
+                                  <img
+                                    src={rev.photo}
+                                    alt={rev.author}
+                                    onClick={() =>
+                                      setLightboxPhoto({
+                                        src: rev.photo,
+                                        caption: `${rev.author} • ${branchesMap[rev.branchId]?.name}`
+                                      })
+                                    }
+                                    className="h-36 w-full rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90 transition-opacity mt-2"
+                                  />
+                                )}
+                              </motion.div>
+                            ))}
+                          </AnimatePresence>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                )}
+
+                {/* SUB-TAB 2: GÓP Ý HOMIES */}
+                {guestCommunityTab === 'suggestions' && (
+                  <motion.form
+                    key="community-suggestions"
+                    variants={subTabVariants}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    onSubmit={handleSubmitGuestSuggestion}
+                    className="max-w-2xl mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200/80 space-y-4"
+                  >
+                    <div className="space-y-1">
+                      <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                        <Lightbulb className="w-4 h-4 text-amber-500" />
+                        <span>Góp ý Homies gửi trực tiếp tới Quản lý Cơ sở</span>
+                      </h3>
+                      <p className="text-xs text-slate-600">
+                        Góp ý của bạn được chuyển thẳng vào Hòm thư của Staff phụ trách cơ sở Homies bạn
+                        chọn để phê duyệt ghi nhận và thực hiện.
+                      </p>
+                    </div>
+
+                    <AnimatePresence>
+                      {sugNotice && (
+                        <motion.div
+                          key={sugNotice.text}
+                          variants={noticeVariants}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          className={`p-3 rounded-xl text-xs font-medium border ${
+                            sugNotice.type === 'error'
+                              ? 'bg-rose-50 text-rose-800 border-rose-200'
+                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                          }`}
+                        >
+                          {sugNotice.text}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Cơ sở nhận góp ý
+                        </label>
+                        <select
+                          value={sugBranchId}
+                          onChange={(e) => setSugBranchId(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold"
+                        >
+                          {branchesList.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              {b.name}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="block text-xs font-bold text-slate-700">
+                          Hạng mục góp ý
+                        </label>
+                        <select
+                          value={sugCategory}
+                          onChange={(e) => setSugCategory(e.target.value)}
+                          className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold"
+                        >
+                          {SUGGESTION_CATEGORIES.map((c) => (
+                            <option key={c} value={c}>
+                              {c}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
                     </div>
 
                     <div className="space-y-1.5">
                       <label className="block text-xs font-bold text-slate-700">
-                        Tên hiển thị (Để trống nếu muốn Ẩn danh)
+                        Thông tin người gửi (Để trống nếu muốn hoàn toàn ẩn danh)
                       </label>
                       <input
                         type="text"
-                        value={revAuthor}
-                        onChange={(e) => setRevAuthor(e.target.value)}
+                        value={sugSender}
+                        onChange={(e) => setSugSender(e.target.value)}
                         placeholder="Mặc định: Sinh viên ULIS ẩn danh"
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs"
                       />
@@ -3670,290 +4148,88 @@ function UseatifyMainApp() {
 
                     <div className="space-y-1.5">
                       <label className="block text-xs font-bold text-slate-700">
-                        Mức độ hài lòng ({revRating}/5 sao)
-                      </label>
-                      <div className="flex items-center gap-1.5">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                          <button
-                            key={star}
-                            type="button"
-                            onMouseEnter={() => setRevHoverRating(star)}
-                            onMouseLeave={() => setRevHoverRating(0)}
-                            onClick={() => setRevRating(star)}
-                            className="p-1 cursor-pointer"
-                          >
-                            <Star
-                              className={`w-6 h-6 transition-transform hover:scale-110 ${
-                                star <= (revHoverRating || revRating)
-                                  ? 'text-amber-400 fill-amber-400'
-                                  : 'text-slate-300 fill-slate-200'
-                              }`}
-                            />
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Nội dung trải nghiệm thực tế <span className="text-rose-600">*</span>
+                        Nội dung góp ý chi tiết <span className="text-rose-600">*</span>
                       </label>
                       <textarea
                         rows={3}
-                        value={revContent}
-                        onChange={(e) => setRevContent(e.target.value)}
-                        placeholder="Chia sẻ về không gian, ổ cắm, điều hòa, độ yên tĩnh tại cơ sở..."
+                        value={sugContent}
+                        onChange={(e) => setSugContent(e.target.value)}
+                        placeholder="Mô tả vị trí bàn, ổ điện hỏng hoặc đề xuất cải thiện không gian..."
                         className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs"
                       />
                     </div>
 
                     <div className="space-y-2">
                       <label className="block text-xs font-bold text-slate-700">
-                        Đính kèm ảnh chụp thực tế (Tùy chọn)
+                        Ảnh minh họa hiện trạng (Tùy chọn)
                       </label>
                       <input
                         type="file"
                         accept="image/*"
-                        onChange={handleReviewPhotoUpload}
-                        className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 cursor-pointer"
+                        onChange={handleSuggestionPhotoUpload}
+                        className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 hover:file:bg-emerald-100 file:transition-colors cursor-pointer"
                       />
-                      {revPhoto && (
-                        <div className="relative rounded-xl overflow-hidden border border-slate-200 h-32">
-                          <img
-                            src={revPhoto}
-                            alt="Preview"
-                            className="w-full h-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => setRevPhoto(null)}
-                            className="absolute top-2 right-2 p-1 rounded-lg bg-slate-900/80 text-white text-xs cursor-pointer"
+                      <AnimatePresence>
+                        {sugPhoto && (
+                          <motion.div
+                            initial={{ opacity: 0, scale: 0.96 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.96 }}
+                            transition={{ duration: 0.2, ease: SMOOTH_EASE }}
+                            className="relative rounded-xl overflow-hidden border border-slate-200 h-32"
                           >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      )}
+                            <img
+                              src={sugPhoto}
+                              alt="Ảnh góp ý"
+                              className="w-full h-full object-cover"
+                            />
+                            <motion.button
+                              whileHover={{ scale: 1.08 }}
+                              whileTap={{ scale: 0.92 }}
+                              type="button"
+                              onClick={() => setSugPhoto(null)}
+                              className="absolute top-2 right-2 p-1 rounded-lg bg-slate-900/80 hover:bg-slate-900 text-white text-xs cursor-pointer"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </motion.button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
-                    <button
+                    <motion.button
+                      whileTap={{ scale: 0.985 }}
                       type="submit"
-                      className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-xs cursor-pointer"
+                      className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold shadow-xs transition-colors cursor-pointer"
                     >
-                      Gửi đánh giá 5 sao (Kiểm duyệt trước khi hiển thị)
-                    </button>
-                  </form>
-
-                  {/* Right: Approved Public Reviews Feed */}
-                  <div className="lg:col-span-7 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-slate-600">
-                        Lọc đánh giá theo cơ sở ({filteredGuestReviews.length}):
-                      </span>
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setRevFilterBranch('ALL')}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                            revFilterBranch === 'ALL'
-                              ? 'bg-[#165b40] text-white'
-                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                          }`}
-                        >
-                          Tất cả ({approvedReviews.length})
-                        </button>
-                        {branchesList.map((b) => (
-                          <button
-                            key={b.id}
-                            type="button"
-                            onClick={() => setRevFilterBranch(b.id)}
-                            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
-                              revFilterBranch === b.id
-                                ? 'bg-[#165b40] text-white'
-                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-                            }`}
-                          >
-                            {b.name}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-
-                    {filteredGuestReviews.length === 0 ? (
-                      <div className="p-8 rounded-2xl bg-slate-50 border border-slate-200/70 text-center text-sm text-slate-500">
-                        Chưa có đánh giá công khai nào cho cơ sở này. Hãy là người đầu tiên gửi đánh
-                        giá 5 sao ở biểu mẫu bên cạnh!
-                      </div>
-                    ) : (
-                      <div className="space-y-3 max-h-[540px] overflow-y-auto pr-1">
-                        {filteredGuestReviews.map((rev) => (
-                          <div
-                            key={rev.id}
-                            className="p-4 sm:p-5 rounded-2xl bg-slate-50/90 border border-slate-200/80 space-y-2.5"
-                          >
-                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <span className="text-xs sm:text-sm font-bold text-slate-900">
-                                  {rev.author}
-                                </span>
-                                <span className="text-slate-400">·</span>
-                                <span className="text-xs font-bold text-[#165b40]">
-                                  {branchesMap[rev.branchId]?.name}
-                                </span>
-                              </div>
-                              <div className="flex items-center gap-2 shrink-0">
-                                <StarRatingDisplay rating={rev.rating} size="w-3.5 h-3.5" />
-                                <span className="text-[11px] font-mono text-slate-500">
-                                  {rev.createdAt}
-                                </span>
-                              </div>
-                            </div>
-                            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-                              {rev.content}
-                            </p>
-                            {rev.photo && (
-                              <img
-                                src={rev.photo}
-                                alt={rev.author}
-                                onClick={() =>
-                                  setLightboxPhoto({
-                                    src: rev.photo,
-                                    caption: `${rev.author} • ${branchesMap[rev.branchId]?.name}`
-                                  })
-                                }
-                                className="h-36 w-full rounded-xl object-cover border border-slate-200 cursor-pointer hover:opacity-90 mt-2"
-                              />
-                            )}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* SUB-TAB 2: GÓP Ý HOMIES */}
-              {guestCommunityTab === 'suggestions' && (
-                <form
-                  onSubmit={handleSubmitGuestSuggestion}
-                  className="max-w-2xl mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200/80 space-y-4"
-                >
-                  <div className="space-y-1">
-                    <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-                      <Lightbulb className="w-4 h-4 text-amber-500" />
-                      <span>Góp ý Homies gửi trực tiếp tới Quản lý Cơ sở</span>
-                    </h3>
-                    <p className="text-xs text-slate-600">
-                      Góp ý của bạn được chuyển thẳng vào Hòm thư của Staff phụ trách cơ sở Homies bạn
-                      chọn để phê duyệt ghi nhận và thực hiện.
-                    </p>
-                  </div>
-
-                  {sugNotice && (
-                    <div
-                      className={`p-3 rounded-xl text-xs font-medium border ${
-                        sugNotice.type === 'error'
-                          ? 'bg-rose-50 text-rose-800 border-rose-200'
-                          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      }`}
-                    >
-                      {sugNotice.text}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Cơ sở nhận góp ý
-                      </label>
-                      <select
-                        value={sugBranchId}
-                        onChange={(e) => setSugBranchId(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold"
-                      >
-                        {branchesList.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            {b.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Hạng mục góp ý
-                      </label>
-                      <select
-                        value={sugCategory}
-                        onChange={(e) => setSugCategory(e.target.value)}
-                        className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs font-semibold"
-                      >
-                        {SUGGESTION_CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
-                            {c}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Thông tin người gửi (Để trống nếu muốn hoàn toàn ẩn danh)
-                    </label>
-                    <input
-                      type="text"
-                      value={sugSender}
-                      onChange={(e) => setSugSender(e.target.value)}
-                      placeholder="Mặc định: Sinh viên ULIS ẩn danh"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Nội dung góp ý chi tiết <span className="text-rose-600">*</span>
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={sugContent}
-                      onChange={(e) => setSugContent(e.target.value)}
-                      placeholder="Mô tả vị trí bàn, ổ điện hỏng hoặc đề xuất cải thiện không gian..."
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 text-xs"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">
-                      Ảnh minh họa hiện trạng (Tùy chọn)
-                    </label>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handleSuggestionPhotoUpload}
-                      className="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-800 cursor-pointer"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold cursor-pointer"
-                  >
-                    Gửi Góp ý Homies tới Quản lý Cơ sở
-                  </button>
-                </form>
-              )}
+                      Gửi Góp ý Homies tới Quản lý Cơ sở
+                    </motion.button>
+                  </motion.form>
+                )}
+              </AnimatePresence>
             </section>
-          </div>
+          </motion.div>
         )}
 
         {/* ==================================================================
             TAB 2: STUDENT PASS - THẺ SINH VIÊN SỐ
         ================================================================== */}
         {activeTab === 'student_pass' && (
-          <div className="space-y-8">
+          <motion.div
+            key="tab-student-pass"
+            variants={tabContentVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="space-y-8"
+          >
             {/* Banner Header */}
-            <div className="bg-[#165b40] rounded-2xl p-5 sm:p-7 text-white shadow-xs border border-emerald-900/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-1.5 max-w-2xl">
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#165b40] via-[#14533a] to-[#0f3f2c] rounded-2xl p-5 sm:p-7 text-white shadow-sm border border-emerald-900/20 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-24 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl"
+              />
+              <div className="relative space-y-1.5 max-w-2xl">
                 <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-200">
                   <IdCard className="w-4 h-4" />
                   <span>Thẻ sinh viên điện tử ULIS</span>
@@ -3963,67 +4239,93 @@ function UseatifyMainApp() {
                 </h1>
               </div>
 
-              {currentStudent && (
-                <div className="flex flex-wrap items-center gap-2.5 bg-white/10 px-3.5 py-2.5 rounded-xl border border-white/15 shrink-0">
-                  <img
-                    src={currentStudent.portraitPhoto}
-                    alt={currentStudent.fullName}
-                    onClick={() =>
-                      setLightboxPhoto({
-                        src: currentStudent.portraitPhoto,
-                        caption: `Ảnh cá nhân SV ${currentStudent.fullName}`
-                      })
-                    }
-                    className="w-10 h-10 rounded-lg object-cover border border-white/30 cursor-pointer"
-                  />
-                  <div>
-                    <div className="text-xs font-bold text-white">{currentStudent.fullName}</div>
-                    <div className="text-[11px] font-mono text-emerald-200">
-                      Mã SV: {currentStudent.studentCode}
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2 ml-1">
-                    <button
-                      type="button"
-                      onClick={handleStudentExplicitLogout}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold cursor-pointer"
-                      title="Đăng xuất tài khoản sinh viên"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Đăng xuất</span>
-                    </button>
-
-                    {!confirmDeleteSelfStudent ? (
-                      <button
-                        type="button"
-                        onClick={() => setConfirmDeleteSelfStudent(true)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold cursor-pointer"
-                        title="Xóa tài khoản sinh viên khỏi cơ sở dữ liệu"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Xóa tài khoản</span>
-                      </button>
-                    ) : (
-                      <div className="flex items-center gap-1.5 bg-rose-950/90 p-1 rounded-lg border border-rose-400/50">
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteStudentAccountFromDatabase(currentStudent.id)}
-                          className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold cursor-pointer"
-                        >
-                          Xác nhận xóa
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setConfirmDeleteSelfStudent(false)}
-                          className="px-2 py-1 rounded-md bg-slate-800 text-slate-200 text-[11px] font-semibold cursor-pointer"
-                        >
-                          Hủy
-                        </button>
+              <AnimatePresence>
+                {currentStudent && (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.96 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    transition={SHEET_SPRING}
+                    className="relative flex flex-wrap items-center gap-2.5 bg-white/10 backdrop-blur-xs px-3.5 py-2.5 rounded-xl border border-white/15 shrink-0"
+                  >
+                    <img
+                      src={currentStudent.portraitPhoto}
+                      alt={currentStudent.fullName}
+                      onClick={() =>
+                        setLightboxPhoto({
+                          src: currentStudent.portraitPhoto,
+                          caption: `Ảnh cá nhân SV ${currentStudent.fullName}`
+                        })
+                      }
+                      className="w-10 h-10 rounded-lg object-cover border border-white/30 cursor-pointer hover:scale-105 transition-transform"
+                    />
+                    <div>
+                      <div className="text-xs font-bold text-white">{currentStudent.fullName}</div>
+                      <div className="text-[11px] font-mono text-emerald-200">
+                        Mã SV: {currentStudent.studentCode}
                       </div>
-                    )}
-                  </div>
-                </div>
-              )}
+                    </div>
+                    <div className="flex items-center gap-2 ml-1">
+                      <motion.button
+                        whileTap={{ scale: 0.96 }}
+                        type="button"
+                        onClick={handleStudentExplicitLogout}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition-colors cursor-pointer"
+                        title="Đăng xuất tài khoản sinh viên"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Đăng xuất</span>
+                      </motion.button>
+
+                      <AnimatePresence mode="wait" initial={false}>
+                        {!confirmDeleteSelfStudent ? (
+                          <motion.button
+                            key="btn-delete-self"
+                            initial={{ opacity: 0, scale: 0.95 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.95 }}
+                            transition={{ duration: 0.14 }}
+                            whileTap={{ scale: 0.96 }}
+                            type="button"
+                            onClick={() => setConfirmDeleteSelfStudent(true)}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold transition-colors cursor-pointer"
+                            title="Xóa tài khoản sinh viên khỏi cơ sở dữ liệu"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Xóa tài khoản</span>
+                          </motion.button>
+                        ) : (
+                          <motion.div
+                            key="confirm-delete-self"
+                            initial={{ opacity: 0, scale: 0.94 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.94 }}
+                            transition={{ duration: 0.16, ease: SMOOTH_EASE }}
+                            className="flex items-center gap-1.5 bg-rose-950/90 p-1 rounded-lg border border-rose-400/50"
+                          >
+                            <motion.button
+                              whileTap={{ scale: 0.95 }}
+                              type="button"
+                              onClick={() => handleDeleteStudentAccountFromDatabase(currentStudent.id)}
+                              className="px-2.5 py-1 rounded-md bg-rose-600 hover:bg-rose-500 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                              Xác nhận xóa
+                            </motion.button>
+                            <motion.button
+                              whileTap={{ scale: 0.95 }}
+                              type="button"
+                              onClick={() => setConfirmDeleteSelfStudent(false)}
+                              className="px-2 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold transition-colors cursor-pointer"
+                            >
+                              Hủy
+                            </motion.button>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
 
             {/* MANDATORY OFFICIAL REGULATION NOTICE BOX */}
@@ -4045,960 +4347,752 @@ function UseatifyMainApp() {
             </div>
 
             {/* IF STUDENT NOT LOGGED IN: SHOW LOGIN / REGISTER / FORGOT PASSWORD FORMS */}
-            {!currentStudent ? (
-              <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
-                {/* Switch Login / Register */}
-                <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
-                  <button
-                    type="button"
-                    onClick={() => setStudentAuthMode('login')}
-                    className={`px-2.5 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-bold leading-snug text-center flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors ${
-                      studentAuthMode === 'login' || studentAuthMode === 'forgot_password'
-                        ? 'bg-white text-[#165b40] border-b-2 border-[#165b40]'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>Đăng nhập Thẻ Sinh Viên Số</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setStudentAuthMode('register')}
-                    className={`px-2.5 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-bold leading-snug text-center flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors ${
-                      studentAuthMode === 'register'
-                        ? 'bg-white text-[#165b40] border-b-2 border-[#165b40]'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
-                    <span>Đăng ký Thẻ Sinh Viên Số Mới</span>
-                  </button>
-                </div>
-
-                {/* 1. STUDENT LOGIN FORM */}
-                {studentAuthMode === 'login' && (
-                  <form onSubmit={handleStudentLogin} className="p-5 sm:p-8 space-y-5 max-w-md mx-auto">
-                    <div className="text-center space-y-1">
-                      <h2 className="text-lg font-extrabold text-slate-900">
-                        Đăng nhập Tài khoản Sinh viên ULIS
-                      </h2>
-                      <p className="text-xs text-slate-500">
-                        Tài khoản được duy trì đăng nhập lâu dài trên thiết bị cho đến khi bạn bấm
-                        Đăng xuất
-                      </p>
-                    </div>
-
-                    {stuLoginError && (
-                      <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
-                        {stuLoginError}
-                      </div>
-                    )}
-
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Email Sinh viên (@vnu.edu.vn) <span className="text-rose-600">*</span>
-                      </label>
-                      <input
-                        type="email"
-                        required
-                        value={stuLoginEmail}
-                        onChange={(e) => setStuLoginEmail(e.target.value)}
-                        placeholder="Nhập email sinh viên"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Mật khẩu <span className="text-rose-600">*</span>
-                      </label>
-                      <input
-                        type="password"
-                        required
-                        value={stuLoginPassword}
-                        onChange={(e) => setStuLoginPassword(e.target.value)}
-                        placeholder="Nhập mật khẩu của bạn"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                      />
-                    </div>
-
+            <AnimatePresence mode="wait" initial={false}>
+              {!currentStudent ? (
+                <motion.div
+                  key="student-auth-shell"
+                  variants={subTabVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden"
+                >
+                  {/* Switch Login / Register with sliding emerald underline */}
+                  <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
                     <button
-                      type="submit"
-                      className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer"
+                      type="button"
+                      onClick={() => setStudentAuthMode('login')}
+                      className={`relative px-2.5 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-bold leading-snug text-center flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors ${
+                        studentAuthMode === 'login' || studentAuthMode === 'forgot_password'
+                          ? 'bg-white text-[#165b40]'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
                     >
-                      Mở Thẻ Sinh Viên Số
+                      <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <span>Đăng nhập Thẻ Sinh Viên Số</span>
+                      {(studentAuthMode === 'login' || studentAuthMode === 'forgot_password') && (
+                        <motion.span
+                          layoutId="studentAuthActiveUnderline"
+                          transition={QUICK_SPRING}
+                          className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#165b40]"
+                        />
+                      )}
                     </button>
-
-                    <div className="text-center pt-2 space-y-2.5 border-t border-slate-100">
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => setStudentAuthMode('register')}
-                          className="text-xs font-bold text-[#165b40] hover:underline cursor-pointer"
-                        >
-                          Chưa có Thẻ Sinh Viên Số? Đăng ký tài khoản mới tại quầy Homies →
-                        </button>
-                      </div>
-
-                      {/* FORGOT PASSWORD LINK SWITCHES INLINE TO FORGOT PASSWORD VIEW */}
-                      <div>
-                        <button
-                          type="button"
-                          onClick={openForgotPasswordModal}
-                          className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer"
-                        >
-                          <KeyRound className="w-3.5 h-3.5 shrink-0" />
-                          <span>Quên mật khẩu? Xin cấp lại mật khẩu →</span>
-                        </button>
-                      </div>
-                    </div>
-                  </form>
-                )}
-
-                {/* 2. INLINE FORGOT PASSWORD FLOW (REQUEST STAFF/ADMIN APPROVAL -> SMOOTH TRANSITION TO NEW PASSWORD) */}
-                {studentAuthMode === 'forgot_password' && (
-                  <div className="p-5 sm:p-8 max-w-md mx-auto space-y-5 transition-all duration-300">
-                    <div className="text-center space-y-1">
-                      <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 mb-1">
-                        <KeyRound className="w-5 h-5" />
-                      </div>
-                      <h2 className="text-lg font-extrabold text-slate-900">
-                        {forgotPassTargetStudent?.passwordResetStatus === 'approved'
-                          ? 'Thiết lập Mật khẩu mới'
-                          : 'Quên mật khẩu Thẻ Sinh Viên Số'}
-                      </h2>
-                    </div>
-
-                    {forgotPassTargetStudent?.passwordResetStatus === 'approved' ? (
-                      <form
-                        onSubmit={handleConfirmApprovedPasswordReset}
-                        className="space-y-4 transition-all duration-300"
-                      >
-                        <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
-                          <div className="font-extrabold flex items-center gap-1.5 text-[#165b40]">
-                            <CheckCircle2 className="w-4 h-4 shrink-0" />
-                            <span>Yêu cầu cấp lại mật khẩu đã được chấp thuận!</span>
-                          </div>
-                          <p className="leading-relaxed">
-                            Sinh viên: <strong>{forgotPassTargetStudent.fullName}</strong> (Mã SV:{' '}
-                            <span className="font-mono font-bold">
-                              {forgotPassTargetStudent.studentCode}
-                            </span>
-                            ). Vui lòng nhập mật khẩu mới bên dưới.
-                          </p>
-                        </div>
-
-                        {forgotPassNotice && (
-                          <div
-                            className={`p-3 rounded-xl text-xs font-semibold border ${
-                              forgotPassNotice.type === 'error'
-                                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            }`}
-                          >
-                            {forgotPassNotice.text}
-                          </div>
-                        )}
-
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Mật khẩu mới <span className="text-rose-600">*</span>
-                          </label>
-                          <input
-                            type="password"
-                            required
-                            value={forgotPassNewPassword}
-                            onChange={(e) => setForgotPassNewPassword(e.target.value)}
-                            placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Xác thực lại mật khẩu <span className="text-rose-600">*</span>
-                          </label>
-                          <input
-                            type="password"
-                            required
-                            value={forgotPassConfirmPassword}
-                            onChange={(e) => setForgotPassConfirmPassword(e.target.value)}
-                            placeholder="Nhập lại mật khẩu mới"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                          />
-                        </div>
-
-                        <button
-                          type="submit"
-                          className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer"
-                        >
-                          Ghi nhận
-                        </button>
-
-                        <div className="text-center pt-2 border-t border-slate-100">
-                          <button
-                            type="button"
-                            onClick={() => setStudentAuthMode('login')}
-                            className="text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
-                          >
-                            ← Quay lại màn hình Đăng nhập
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <form
-                        onSubmit={handleRequestPasswordReset}
-                        className="space-y-4 transition-all duration-300"
-                      >
-                        <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm font-semibold text-amber-950 leading-relaxed flex items-start gap-3">
-                          <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
-                          <p>
-                            Khi cần cấp lại mật khẩu, vui lòng mang thẻ sinh viên đến gặp nhân viên
-                            tại quầy để được hướng dẫn thêm
-                          </p>
-                        </div>
-
-                        {forgotPassNotice && (
-                          <div
-                            className={`p-3 rounded-xl text-xs font-semibold border ${
-                              forgotPassNotice.type === 'error'
-                                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            }`}
-                          >
-                            {forgotPassNotice.text}
-                          </div>
-                        )}
-
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Email sinh viên (@vnu.edu.vn) hoặc Mã số sinh viên{' '}
-                            <span className="text-rose-600">*</span>
-                          </label>
-                          <input
-                            type="text"
-                            required
-                            value={forgotPassQuery}
-                            onChange={(e) => {
-                              setForgotPassQuery(e.target.value);
-                              try {
-                                localStorage.setItem('useatify_forgot_pass_query', e.target.value);
-                              } catch {}
-                            }}
-                            placeholder="Nhập email sinh viên hoặc mã số sinh viên"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                          />
-                        </div>
-
-                        {forgotPassTargetStudent?.passwordResetStatus === 'pending' && (
-                          <div className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-300 text-xs text-emerald-900 flex items-center gap-2.5">
-                            <RefreshCw className="w-4 h-4 animate-spin text-[#165b40] shrink-0" />
-                            <span className="font-semibold leading-relaxed">
-                              Đã gửi yêu cầu cho SV{' '}
-                              <strong>{forgotPassTargetStudent.fullName}</strong> (
-                              {forgotPassTargetStudent.studentCode}). Đang chờ Nhân viên tại quầy
-                              hoặc Admin chấp thuận...
-                            </span>
-                          </div>
-                        )}
-
-                        <button
-                          type="submit"
-                          className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-xs cursor-pointer"
-                        >
-                          Xin cấp lại mật khẩu
-                        </button>
-
-                        <div className="text-center pt-2 border-t border-slate-100">
-                          <button
-                            type="button"
-                            onClick={() => setStudentAuthMode('login')}
-                            className="text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
-                          >
-                            ← Quay lại màn hình Đăng nhập
-                          </button>
-                        </div>
-                      </form>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => setStudentAuthMode('register')}
+                      className={`relative px-2.5 sm:px-4 py-3 sm:py-3.5 text-xs sm:text-sm font-bold leading-snug text-center flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer transition-colors ${
+                        studentAuthMode === 'register'
+                          ? 'bg-white text-[#165b40]'
+                          : 'text-slate-600 hover:text-slate-900'
+                      }`}
+                    >
+                      <UserPlus className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
+                      <span>Đăng ký Thẻ Sinh Viên Số Mới</span>
+                      {studentAuthMode === 'register' && (
+                        <motion.span
+                          layoutId="studentAuthActiveUnderline"
+                          transition={QUICK_SPRING}
+                          className="absolute bottom-0 inset-x-0 h-[2.5px] bg-[#165b40]"
+                        />
+                      )}
+                    </button>
                   </div>
-                )}
 
-                {/* 3. STUDENT REGISTRATION FORM: CONFIRM PASSWORD + 4-DIGIT EMAIL OTP + HOMIES BRANCH + PORTRAIT */}
-                {studentAuthMode === 'register' && (
-                  <form onSubmit={handleRegisterStudentAccount} className="p-5 sm:p-8 space-y-6">
-                    <div className="border-b border-slate-200 pb-4">
-                      <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                        Đăng ký Thẻ Sinh Viên Số ULIS – ĐHQGHN (Tại quầy ra vào Homies)
-                      </h2>
-                      <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
-                        Chỉ nhận Email sinh viên ULIS, chọn cơ sở Homies bạn đang đứng và tải lên ảnh
-                        cá nhân để nhân viên tại quầy đối chiếu và phê duyệt.
-                      </p>
-                    </div>
-
-                    {stuRegNotice && (
-                      <div
-                        className={`p-3.5 rounded-xl text-xs sm:text-sm font-semibold border ${
-                          stuRegNotice.type === 'error'
-                            ? 'bg-rose-50 text-rose-800 border-rose-200'
-                            : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        }`}
+                  <AnimatePresence mode="wait" initial={false}>
+                    {/* 1. STUDENT LOGIN FORM */}
+                    {studentAuthMode === 'login' && (
+                      <motion.form
+                        key="auth-login"
+                        variants={subTabVariants}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        onSubmit={handleStudentLogin}
+                        className="p-5 sm:p-8 space-y-5 max-w-md mx-auto"
                       >
-                        {stuRegNotice.text}
-                      </div>
-                    )}
+                        <div className="text-center space-y-1">
+                          <h2 className="text-lg font-extrabold text-slate-900">
+                            Đăng nhập Tài khoản Sinh viên ULIS
+                          </h2>
+                          <p className="text-xs text-slate-500">
+                            Tài khoản được duy trì đăng nhập lâu dài trên thiết bị cho đến khi bạn bấm
+                            Đăng xuất
+                          </p>
+                        </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-slate-700">
-                          Họ và tên Sinh viên <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={stuRegFullName}
-                          onChange={(e) => setStuRegFullName(e.target.value)}
-                          placeholder="Nhập họ và tên sinh viên"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                        />
-                      </div>
+                        <AnimatePresence>
+                          {stuLoginError && (
+                            <motion.div
+                              key={stuLoginError}
+                              variants={noticeVariants}
+                              initial="initial"
+                              animate="animate"
+                              exit="exit"
+                              className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800"
+                            >
+                              {stuLoginError}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-slate-700">
-                          Email Sinh viên (@vnu.edu.vn) <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="email"
-                          required
-                          value={stuRegEmail}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            setStuRegEmail(val);
-                            const codeFromMail = extractStudentCodeFromEmail(val);
-                            if (codeFromMail) {
-                              setStuRegCode(codeFromMail);
-                            }
-                          }}
-                          placeholder="Nhập email sinh viên"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                        />
-                      </div>
+                        <div className="space-y-1.5">
+                          <label className="block text-xs font-bold text-slate-700">
+                            Email Sinh viên (@vnu.edu.vn) <span className="text-rose-600">*</span>
+                          </label>
+                          <input
+                            type="email"
+                            required
+                            value={stuLoginEmail}
+                            onChange={(e) => setStuLoginEmail(e.target.value)}
+                            placeholder="Nhập email sinh viên"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
+                          />
+                        </div>
 
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-slate-700">
-                          Mã số sinh viên <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="text"
-                          required
-                          value={stuRegCode}
-                          onChange={(e) => setStuRegCode(e.target.value)}
-                          placeholder="Nhập mã số sinh viên"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono font-bold"
-                        />
-                      </div>
+                        <div className="space-y-1.5">
+                          <label className="block text-xs font-bold text-slate-700">
+                            Mật khẩu <span className="text-rose-600">*</span>
+                          </label>
+                          <input
+                            type="password"
+                            required
+                            value={stuLoginPassword}
+                            onChange={(e) => setStuLoginPassword(e.target.value)}
+                            placeholder="Nhập mật khẩu của bạn"
+                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
+                          />
+                        </div>
 
-                      <div className="space-y-1.5">
-                        <label className="block text-xs font-bold text-slate-700">
-                          Mật khẩu tài khoản (Tối thiểu 6 ký tự){' '}
-                          <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="password"
-                          required
-                          value={stuRegPassword}
-                          onChange={(e) => setStuRegPassword(e.target.value)}
-                          placeholder="Nhập mật khẩu bảo mật"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
-                        />
-                      </div>
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="submit"
+                          className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
+                        >
+                          Mở Thẻ Sinh Viên Số
+                        </motion.button>
 
-                      {/* CONFIRM PASSWORD */}
-                      <div className="space-y-1.5 sm:col-span-2">
-                        <label className="block text-xs font-bold text-slate-700">
-                          Xác nhận mật khẩu <span className="text-rose-600">*</span>
-                        </label>
-                        <input
-                          type="password"
-                          required
-                          value={stuRegConfirmPassword}
-                          onChange={(e) => setStuRegConfirmPassword(e.target.value)}
-                          placeholder="Nhập lại đúng mật khẩu vừa tạo"
-                          className={`w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium ${
-                            stuRegConfirmPassword && stuRegConfirmPassword !== stuRegPassword
-                              ? 'border-rose-400 bg-rose-50/40'
-                              : stuRegConfirmPassword && stuRegConfirmPassword === stuRegPassword
-                              ? 'border-emerald-500 bg-emerald-50/30'
-                              : 'border-slate-300'
-                          }`}
-                        />
-                        {stuRegConfirmPassword && (
-                          <div
-                            className={`text-[11px] font-semibold ${
-                              stuRegConfirmPassword === stuRegPassword
-                                ? 'text-emerald-700'
-                                : 'text-rose-600'
-                            }`}
-                          >
-                            {stuRegConfirmPassword === stuRegPassword
-                              ? '✓ Mật khẩu xác nhận đã khớp'
-                              : '✗ Mật khẩu xác nhận chưa khớp'}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-
-                    {/* SELECT WHICH HOMIES BRANCH THE STUDENT IS CURRENTLY AT */}
-                    <div className="space-y-2 pt-1">
-                      <label className="block text-xs sm:text-sm font-extrabold text-slate-800">
-                        Bạn đang ở Homies nào? (Chọn cơ sở đang đứng để nhân viên tại quầy duyệt tài khoản){' '}
-                        <span className="text-rose-600">*</span>
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {branchesList.map((b) => {
-                          const isSelected = stuRegBranchId === b.id;
-                          return (
+                        <div className="text-center pt-2 space-y-2.5 border-t border-slate-100">
+                          <div>
                             <button
-                              key={b.id}
                               type="button"
-                              onClick={() => setStuRegBranchId(b.id)}
-                              className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
-                                isSelected
-                                  ? 'bg-emerald-50 border-[#165b40] ring-2 ring-[#165b40]/20'
-                                  : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                              }`}
+                              onClick={() => setStudentAuthMode('register')}
+                              className="text-xs font-bold text-[#165b40] hover:underline cursor-pointer"
                             >
-                              <div className="min-w-0">
-                                <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                                  {b.name}
-                                </div>
-                                <div className="text-[11px] text-slate-500 mt-0.5 truncate">
-                                  {b.address}
-                                </div>
-                              </div>
-                              {isSelected && (
-                                <span className="px-2.5 py-1 rounded-full bg-[#165b40] text-white text-[10px] font-bold whitespace-nowrap shrink-0">
-                                  Đang chọn ✓
-                                </span>
-                              )}
+                              Chưa có Thẻ Sinh Viên Số? Đăng ký tài khoản mới tại quầy Homies →
                             </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    {/* ONLY PORTRAIT PHOTO REQUIRED */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-1">
-                        <span className="text-xs sm:text-sm font-extrabold text-slate-900">
-                          Ảnh cá nhân sinh viên <span className="text-rose-600">*</span>
-                        </span>
-                        <span className="text-[11px] font-mono text-emerald-700 font-semibold">
-                          Chỉ cần ảnh cá nhân • JPEG &lt; 60KB
-                        </span>
-                      </div>
-                      <p className="text-xs text-slate-600 leading-relaxed">
-                        Cung cấp ảnh cá nhân rõ mặt để hiển thị trên Thẻ sinh viên số và để nhân
-                        viên tại quầy <strong>{branchesMap[stuRegBranchId]?.name}</strong> đối chiếu
-                        với thẻ sinh viên gốc trong lần đăng ký đầu tiên.
-                      </p>
-
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <button
-                          type="button"
-                          onClick={() => setLiveCameraTarget('portrait')}
-                          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                        >
-                          <Camera className="w-4 h-4 shrink-0" />
-                          <span>Mở Camera chụp ảnh</span>
-                        </button>
-
-                        <label className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">
-                          <Upload className="w-4 h-4 text-emerald-700 shrink-0" />
-                          <span>Tải ảnh cá nhân lên</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={handleStudentPortraitUpload}
-                            className="hidden"
-                          />
-                        </label>
-                      </div>
-
-                      {stuRegPortraitPhoto && (
-                        <div className="pt-2 flex items-center gap-4">
-                          <img
-                            src={stuRegPortraitPhoto}
-                            alt="Chân dung sinh viên"
-                            className="w-24 sm:w-28 h-32 sm:h-36 object-cover rounded-xl border-2 border-[#165b40] shadow-xs shrink-0"
-                          />
-                          <div className="text-xs text-emerald-800 font-semibold space-y-1">
-                            <div className="flex items-center gap-1.5">
-                              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                              <span>Đã tải ảnh cá nhân hợp lệ</span>
-                            </div>
-                            <p className="text-[11px] text-slate-500 font-normal">
-                              Đã tự động tối ưu dung lượng chuẩn JPEG &lt; 60KB để đồng bộ tức thời.
-                            </p>
                           </div>
-                        </div>
-                      )}
-                    </div>
 
-                    <button
-                      type="submit"
-                      className="w-full py-3.5 px-5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-sm cursor-pointer"
-                    >
-                      Hoàn tất Đăng ký &amp; Gửi tới {branchesMap[stuRegBranchId]?.name} phê duyệt
-                    </button>
-                  </form>
-                )}
-              </div>
-            ) : (
-              /* IF STUDENT IS LOGGED IN: SHOW PENDING STATUS OR APPROVED DIGITAL CARD + 2-HOUR PASS */
-              <div className="space-y-8">
-                {currentStudent.status === 'pending' ? (
-                  <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-amber-300 p-5 sm:p-8 shadow-xs space-y-5">
-                    <div className="flex items-start gap-3">
-                      <Clock className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
-                      <div className="space-y-1">
-                        <h2 className="text-lg font-extrabold text-slate-900">
-                          Hồ sơ Thẻ Sinh Viên Số đang chờ phê duyệt tại quầy
-                        </h2>
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                          Yêu cầu đăng ký của bạn đã được chuyển tới{' '}
-                          <strong className="text-[#165b40]">
-                            {branchesMap[currentStudent.registeredBranchId || 'homies_danang']
-                              ?.name ||
-                              currentStudent.registeredBranchName ||
-                              'Homies'}
-                          </strong>
-                          . Vui lòng xuất trình{' '}
-                          <strong>thẻ sinh viên gốc tại quầy ra vào Homies</strong> để nhân viên xác
-                          nhận kích hoạt lần đầu.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                      <img
-                        src={currentStudent.portraitPhoto}
-                        alt="Portrait"
-                        className="w-28 h-36 object-cover rounded-xl border-2 border-[#165b40] shrink-0"
-                      />
-                      <div className="space-y-1.5 text-xs sm:text-sm text-slate-700 w-full min-w-0">
-                        <div>
-                          Họ và tên:{' '}
-                          <strong className="text-slate-900">{currentStudent.fullName}</strong>
-                        </div>
-                        <div>
-                          Mã số sinh viên:{' '}
-                          <strong className="font-mono text-[#165b40]">
-                            {currentStudent.studentCode}
-                          </strong>
-                        </div>
-                        <div className="break-all">
-                          Email sinh viên:{' '}
-                          <strong className="font-mono text-slate-900">{currentStudent.email}</strong>
-                        </div>
-                        <div>
-                          Cơ sở đăng ký phê duyệt:{' '}
-                          <strong className="text-emerald-800">
-                            {branchesMap[currentStudent.registeredBranchId || 'homies_danang']
-                              ?.name ||
-                              currentStudent.registeredBranchName ||
-                              'HOMIES Đa năng'}
-                          </strong>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* INLINE CHANGE PASSWORD FORM FOR PENDING STUDENT (OLD, NEW, CONFIRM PASSWORD) */}
-                    <form
-                      onSubmit={handlePopupChangeStudentPassword}
-                      className="pt-4 border-t border-slate-200 space-y-3"
-                    >
-                      <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-900">
-                        <KeyRound className="w-4 h-4 text-[#165b40] shrink-0" />
-                        <span>Đổi mật khẩu Thẻ Sinh Viên Số</span>
-                      </div>
-                      {changePassModalNotice && (
-                        <div
-                          className={`p-2.5 rounded-xl text-xs font-semibold border ${
-                            changePassModalNotice.type === 'error'
-                              ? 'bg-rose-50 text-rose-800 border-rose-200'
-                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                          }`}
-                        >
-                          {changePassModalNotice.text}
-                        </div>
-                      )}
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <input
-                          type="password"
-                          required
-                          value={changePassOldInput}
-                          onChange={(e) => setChangePassOldInput(e.target.value)}
-                          placeholder="Mật khẩu cũ"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
-                        />
-                        <input
-                          type="password"
-                          required
-                          value={changePassNewInput}
-                          onChange={(e) => setChangePassNewInput(e.target.value)}
-                          placeholder="Mật khẩu mới (≥ 6 ký tự)"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
-                        />
-                        <input
-                          type="password"
-                          required
-                          value={changePassConfirmInput}
-                          onChange={(e) => setChangePassConfirmInput(e.target.value)}
-                          placeholder="Nhập lại mật khẩu"
-                          className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
-                        />
-                      </div>
-                      <button
-                        type="submit"
-                        className="px-4 py-2 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer"
-                      >
-                        Đổi mật khẩu
-                      </button>
-                    </form>
-                  </div>
-                ) : (
-                  /* APPROVED STUDENT VIEW: DIGITAL STUDENT CARD + TEMPORARY 6-DIGIT 2-HOUR PASS SERVICE */
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-                    {/* LEFT COLUMN: DIGITAL HOMIES STUDENT CARD */}
-                    <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-                      {/* REDESIGNED CLEAN HEADER BAR FOR BOTH LAPTOP & PHONE (NO WRAPPED BADGE OR BROKEN WORDS) */}
-                      <div className="bg-gradient-to-r from-[#165b40] to-[#1f7a56] px-4 sm:px-5 py-4 text-white space-y-1.5">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-[10px] sm:text-[11px] font-bold tracking-wider text-emerald-200 uppercase truncate">
-                            ĐHQGHN – TRƯỜNG ĐH NGOẠI NGỮ
-                          </span>
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/55 border border-emerald-400/35 text-[11px] font-bold text-emerald-100 whitespace-nowrap shrink-0">
-                            ✓ Đã xác thực
-                          </span>
-                        </div>
-                        <h2 className="text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
-                          THẺ SINH VIÊN SỐ ULIS
-                        </h2>
-                      </div>
-
-                      <div className="p-5 sm:p-6 space-y-5">
-                        <div className="flex items-start gap-3.5 sm:gap-4">
-                          <img
-                            src={currentStudent.portraitPhoto}
-                            alt={currentStudent.fullName}
-                            onClick={() =>
-                              setLightboxPhoto({
-                                src: currentStudent.portraitPhoto,
-                                caption: `Ảnh cá nhân SV ${currentStudent.fullName}`
-                              })
-                            }
-                            className="w-22 sm:w-24 h-30 sm:h-32 rounded-xl object-cover border-2 border-[#165b40] shadow-xs shrink-0 cursor-pointer"
-                          />
-                          <div className="space-y-2 text-xs min-w-0 flex-1">
-                            <div>
-                              <div className="text-[10px] text-slate-400 font-semibold">
-                                HỌ VÀ TÊN SINH VIÊN
-                              </div>
-                              <div className="text-sm sm:text-base font-extrabold text-slate-900 break-words">
-                                {currentStudent.fullName}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-[10px] text-slate-400 font-semibold">
-                                MÃ SỐ SINH VIÊN
-                              </div>
-                              <div className="text-sm font-mono font-bold text-[#165b40]">
-                                {currentStudent.studentCode}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-[10px] text-slate-400 font-semibold">
-                                EMAIL SINH VIÊN ULIS
-                              </div>
-                              <div className="text-xs font-medium text-slate-700 break-all">
-                                {currentStudent.email}
-                              </div>
-                            </div>
-                            <div>
-                              <div className="text-[10px] text-slate-400 font-semibold">
-                                CƠ SỞ ĐĂNG KÝ KÍCH HOẠT
-                              </div>
-                              <div className="text-xs font-bold text-emerald-700">
-                                {branchesMap[currentStudent.registeredBranchId || 'homies_danang']
-                                  ?.name ||
-                                  currentStudent.registeredBranchName ||
-                                  'Homies ULIS'}
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* LAPTOP ONLY: COLLAPSIBLE "BẢO MẬT" SECTION PLACED RIGHT BELOW "CƠ SỞ ĐĂNG KÝ KÍCH HOẠT" */}
-                        <div className="hidden lg:block pt-4 border-t border-slate-200/90">
-                          <button
-                            type="button"
-                            onClick={() => setDesktopSecurityOpen((prev) => !prev)}
-                            className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 hover:text-[#165b40] transition-colors cursor-pointer select-none"
-                          >
-                            <span>Bảo mật</span>
-                            <ChevronDown
-                              className={`w-4 h-4 text-slate-600 transition-transform duration-200 ${
-                                desktopSecurityOpen ? 'rotate-180 text-[#165b40]' : ''
-                              }`}
-                            />
-                          </button>
-
-                          {desktopSecurityOpen && (
-                            <form
-                              onSubmit={handlePopupChangeStudentPassword}
-                              className="mt-3 space-y-2.5"
+                          {/* FORGOT PASSWORD LINK SWITCHES INLINE TO FORGOT PASSWORD VIEW */}
+                          <div>
+                            <button
+                              type="button"
+                              onClick={openForgotPasswordModal}
+                              className="inline-flex items-center justify-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800 hover:underline cursor-pointer"
                             >
-                              {changePassModalNotice && (
-                                <div
-                                  className={`p-2.5 rounded-xl text-xs font-semibold border ${
-                                    changePassModalNotice.type === 'error'
-                                      ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                                  }`}
-                                >
-                                  {changePassModalNotice.text}
-                                </div>
-                              )}
+                              <KeyRound className="w-3.5 h-3.5 shrink-0" />
+                              <span>Quên mật khẩu? Xin cấp lại mật khẩu →</span>
+                            </button>
+                          </div>
+                        </div>
+                      </motion.form>
+                    )}
 
-                              <div className="space-y-2">
+                    {/* 2. INLINE FORGOT PASSWORD FLOW (REQUEST STAFF/ADMIN APPROVAL -> SMOOTH TRANSITION TO NEW PASSWORD) */}
+                    {studentAuthMode === 'forgot_password' && (
+                      <motion.div
+                        key="auth-forgot"
+                        variants={subTabVariants}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        className="p-5 sm:p-8 max-w-md mx-auto space-y-5"
+                      >
+                        <div className="text-center space-y-1">
+                          <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 mb-1">
+                            <KeyRound className="w-5 h-5" />
+                          </div>
+                          <h2 className="text-lg font-extrabold text-slate-900">
+                            {forgotPassTargetStudent?.passwordResetStatus === 'approved'
+                              ? 'Thiết lập Mật khẩu mới'
+                              : 'Quên mật khẩu Thẻ Sinh Viên Số'}
+                          </h2>
+                        </div>
+
+                        <AnimatePresence mode="wait" initial={false}>
+                          {forgotPassTargetStudent?.passwordResetStatus === 'approved' ? (
+                            <motion.form
+                              key="forgot-approved"
+                              variants={subTabVariants}
+                              initial="initial"
+                              animate="animate"
+                              exit="exit"
+                              onSubmit={handleConfirmApprovedPasswordReset}
+                              className="space-y-4"
+                            >
+                              <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
+                                <div className="font-extrabold flex items-center gap-1.5 text-[#165b40]">
+                                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                                  <span>Yêu cầu cấp lại mật khẩu đã được chấp thuận!</span>
+                                </div>
+                                <p className="leading-relaxed">
+                                  Sinh viên: <strong>{forgotPassTargetStudent.fullName}</strong> (Mã SV:{' '}
+                                  <span className="font-mono font-bold">
+                                    {forgotPassTargetStudent.studentCode}
+                                  </span>
+                                  ). Vui lòng nhập mật khẩu mới bên dưới.
+                                </p>
+                              </div>
+
+                              <AnimatePresence>
+                                {forgotPassNotice && (
+                                  <motion.div
+                                    key={forgotPassNotice.text}
+                                    variants={noticeVariants}
+                                    initial="initial"
+                                    animate="animate"
+                                    exit="exit"
+                                    className={`p-3 rounded-xl text-xs font-semibold border ${
+                                      forgotPassNotice.type === 'error'
+                                        ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    }`}
+                                  >
+                                    {forgotPassNotice.text}
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-bold text-slate-700">
+                                  Mật khẩu mới <span className="text-rose-600">*</span>
+                                </label>
                                 <input
                                   type="password"
                                   required
-                                  value={changePassOldInput}
-                                  onChange={(e) => setChangePassOldInput(e.target.value)}
-                                  placeholder="Mật khẩu cũ"
-                                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                                  value={forgotPassNewPassword}
+                                  onChange={(e) => setForgotPassNewPassword(e.target.value)}
+                                  placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
+                                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
                                 />
+                              </div>
+
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-bold text-slate-700">
+                                  Xác thực lại mật khẩu <span className="text-rose-600">*</span>
+                                </label>
                                 <input
                                   type="password"
                                   required
-                                  value={changePassNewInput}
-                                  onChange={(e) => setChangePassNewInput(e.target.value)}
-                                  placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
-                                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                                  value={forgotPassConfirmPassword}
+                                  onChange={(e) => setForgotPassConfirmPassword(e.target.value)}
+                                  placeholder="Nhập lại mật khẩu mới"
+                                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
                                 />
-                                <input
-                                  type="password"
-                                  required
-                                  value={changePassConfirmInput}
-                                  onChange={(e) => setChangePassConfirmInput(e.target.value)}
-                                  placeholder="Nhập lại mật khẩu"
-                                  className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
-                                />
+                              </div>
+
+                              <motion.button
+                                whileTap={{ scale: 0.985 }}
+                                type="submit"
+                                className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
+                              >
+                                Ghi nhận
+                              </motion.button>
+
+                              <div className="text-center pt-2 border-t border-slate-100">
                                 <button
-                                  type="submit"
-                                  className="w-full py-2.5 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs cursor-pointer transition-colors"
+                                  type="button"
+                                  onClick={() => setStudentAuthMode('login')}
+                                  className="text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
                                 >
-                                  Đổi mật khẩu
+                                  ← Quay lại màn hình Đăng nhập
                                 </button>
                               </div>
-                            </form>
-                          )}
-                        </div>
-                      </div>
-                    </div>
+                            </motion.form>
+                          ) : (
+                            <motion.form
+                              key="forgot-request"
+                              variants={subTabVariants}
+                              initial="initial"
+                              animate="animate"
+                              exit="exit"
+                              onSubmit={handleRequestPasswordReset}
+                              className="space-y-4"
+                            >
+                              <div className="p-4 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm font-semibold text-amber-950 leading-relaxed flex items-start gap-3">
+                                <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                                <p>
+                                  Khi cần cấp lại mật khẩu, vui lòng mang thẻ sinh viên đến gặp nhân viên
+                                  tại quầy để được hướng dẫn thêm
+                                </p>
+                              </div>
 
-                    {/* RIGHT COLUMN: REQUEST 2-HOUR ENTRY CODE (+ MOBILE CHANGE PASSWORD AT BOTTOM) */}
-                    <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 shadow-xs space-y-6">
-                      <div className="space-y-1.5 border-b border-slate-200 pb-4">
-                        <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165b40]">
-                          <Ticket className="w-4 h-4 shrink-0" />
-                          <span>CẤP MÃ SỐ RA VÀO TRỰC TIẾP TRÊN WEBSITE (HIỆU LỰC 2 TIẾNG)</span>
-                        </div>
-                        <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
-                          Xin cấp mã số ra vào tại Cơ sở Homies
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                          Mỗi mã số 6 chữ số có hiệu lực trong <strong>2 tiếng (02:00:00)</strong>,
-                          chỉ ra vào được <strong>1 cơ sở</strong> và chỉ xin cấp lại tại cơ sở đó sau{' '}
-                          <strong>2 tiếng</strong>. Nếu đang trong 2 tiếng mà bạn xin cấp mã tại cơ sở
-                          khác, hệ thống sẽ gửi thông báo cho nhân viên đang phê duyệt về lần đầu mã
-                          số được cấp.
-                        </p>
-                      </div>
+                              <AnimatePresence>
+                                {forgotPassNotice && (
+                                  <motion.div
+                                    key={forgotPassNotice.text}
+                                    variants={noticeVariants}
+                                    initial="initial"
+                                    animate="animate"
+                                    exit="exit"
+                                    className={`p-3 rounded-xl text-xs font-semibold border ${
+                                      forgotPassNotice.type === 'error'
+                                        ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                        : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                    }`}
+                                  >
+                                    {forgotPassNotice.text}
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
 
-                      <div className="space-y-3">
-                        <label className="block text-xs sm:text-sm font-bold text-slate-700">
-                          Chọn cơ sở Homies bạn muốn xin cấp mã ra vào:
-                        </label>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          {branchesList.map((b) => {
-                            const selected = stuSelectedBranchForEntry === b.id;
-                            const st = getSeatStatusInfo(b.used, b.total);
-                            return (
-                              <button
-                                key={b.id}
-                                type="button"
-                                onClick={() => setStuSelectedBranchForEntry(b.id)}
-                                className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                                  selected
-                                    ? 'bg-emerald-50/90 border-[#165b40] ring-2 ring-[#165b40]/20'
-                                    : 'bg-slate-50 border-slate-200 hover:bg-slate-100'
-                                }`}
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-bold text-slate-700">
+                                  Email sinh viên (@vnu.edu.vn) hoặc Mã số sinh viên{' '}
+                                  <span className="text-rose-600">*</span>
+                                </label>
+                                <input
+                                  type="text"
+                                  required
+                                  value={forgotPassQuery}
+                                  onChange={(e) => {
+                                    setForgotPassQuery(e.target.value);
+                                    try {
+                                      localStorage.setItem('useatify_forgot_pass_query', e.target.value);
+                                    } catch {}
+                                  }}
+                                  placeholder="Nhập email sinh viên hoặc mã số sinh viên"
+                                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
+                                />
+                              </div>
+
+                              <AnimatePresence>
+                                {forgotPassTargetStudent?.passwordResetStatus === 'pending' && (
+                                  <motion.div
+                                    variants={noticeVariants}
+                                    initial="initial"
+                                    animate="animate"
+                                    exit="exit"
+                                    className="p-3.5 rounded-xl bg-emerald-50/90 border border-emerald-300 text-xs text-emerald-900 flex items-center gap-2.5"
+                                  >
+                                    <RefreshCw className="w-4 h-4 animate-spin text-[#165b40] shrink-0" />
+                                    <span className="font-semibold leading-relaxed">
+                                      Đã gửi yêu cầu cho SV{' '}
+                                      <strong>{forgotPassTargetStudent.fullName}</strong> (
+                                      {forgotPassTargetStudent.studentCode}). Đang chờ Nhân viên tại quầy
+                                      hoặc Admin chấp thuận...
+                                    </span>
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+
+                              <motion.button
+                                whileTap={{ scale: 0.985 }}
+                                type="submit"
+                                className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-xs transition-colors cursor-pointer"
                               >
-                                <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                                    {b.name}
-                                  </span>
-                                  <span className="text-[11px] font-mono font-bold text-emerald-700 whitespace-nowrap shrink-0">
-                                    Trống {st.available}/{st.total}
-                                  </span>
-                                </div>
-                                <div className="text-[11px] text-slate-500 mt-1 truncate">
-                                  {b.address}
-                                </div>
-                              </button>
-                            );
-                          })}
+                                Xin cấp lại mật khẩu
+                              </motion.button>
+
+                              <div className="text-center pt-2 border-t border-slate-100">
+                                <button
+                                  type="button"
+                                  onClick={() => setStudentAuthMode('login')}
+                                  className="text-xs font-bold text-slate-600 hover:text-slate-900 hover:underline cursor-pointer"
+                                >
+                                  ← Quay lại màn hình Đăng nhập
+                                </button>
+                              </div>
+                            </motion.form>
+                          )}
+                        </AnimatePresence>
+                      </motion.div>
+                    )}
+
+                    {/* 3. STUDENT REGISTRATION FORM: CONFIRM PASSWORD + 4-DIGIT EMAIL OTP + HOMIES BRANCH + PORTRAIT */}
+                    {studentAuthMode === 'register' && (
+                      <motion.form
+                        key="auth-register"
+                        variants={subTabVariants}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        onSubmit={handleRegisterStudentAccount}
+                        className="p-5 sm:p-8 space-y-6"
+                      >
+                        <div className="border-b border-slate-200 pb-4">
+                          <h2 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                            Đăng ký Thẻ Sinh Viên Số ULIS – ĐHQGHN (Tại quầy ra vào Homies)
+                          </h2>
+                          <p className="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">
+                            Chỉ nhận Email sinh viên ULIS, chọn cơ sở Homies bạn đang đứng và tải lên ảnh
+                            cá nhân để nhân viên tại quầy đối chiếu và phê duyệt.
+                          </p>
                         </div>
 
-                        <button
-                          type="button"
-                          onClick={() => handleRequestTemporaryEntry(stuSelectedBranchForEntry)}
-                          className="w-full py-3.5 px-4 sm:px-5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-2 cursor-pointer mt-2 text-center"
-                        >
-                          <Ticket className="w-4 h-4 shrink-0" />
-                          <span>
-                            Yêu cầu xin cấp mã số ra vào (2 tiếng) tại{' '}
-                            {branchesMap[stuSelectedBranchForEntry]?.name}
-                          </span>
-                        </button>
-                      </div>
+                        <AnimatePresence>
+                          {stuRegNotice && (
+                            <motion.div
+                              key={stuRegNotice.text}
+                              variants={noticeVariants}
+                              initial="initial"
+                              animate="animate"
+                              exit="exit"
+                              className={`p-3.5 rounded-xl text-xs sm:text-sm font-semibold border ${
+                                stuRegNotice.type === 'error'
+                                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                  : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              }`}
+                            >
+                              {stuRegNotice.text}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
 
-                      {/* Real-time Active / Pending Requests & 2-Hour Countdown Display */}
-                      <div className="space-y-3 pt-2 border-t border-slate-200">
-                        <h4 className="text-xs sm:text-sm font-extrabold text-slate-800">
-                          Trạng thái Yêu cầu &amp; Mã số ra vào (hiệu lực 2 tiếng) của bạn:
-                        </h4>
-
-                        {currentStudentEntryRequests.length === 0 ? (
-                          <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs sm:text-sm text-slate-500">
-                            Chưa có mã số ra vào nào đang trong thời hạn 2 tiếng.
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold text-slate-700">
+                              Họ và tên Sinh viên <span className="text-rose-600">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={stuRegFullName}
+                              onChange={(e) => setStuRegFullName(e.target.value)}
+                              placeholder="Nhập họ và tên sinh viên"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
+                            />
                           </div>
-                        ) : (
-                          <div className="space-y-3">
-                            {currentStudentEntryRequests.map((req) => {
-                              const exp =
-                                req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
-                              const isApproved = req.status === 'approved' && req.code;
-                              return (
-                                <div
-                                  key={req.id}
-                                  className={`p-4 sm:p-5 rounded-2xl border ${
-                                    isApproved
-                                      ? 'bg-slate-900 text-white border-emerald-500 shadow-lg'
-                                      : 'bg-amber-50/80 border-amber-300 text-slate-900'
+
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold text-slate-700">
+                              Email Sinh viên (@vnu.edu.vn) <span className="text-rose-600">*</span>
+                            </label>
+                            <input
+                              type="email"
+                              required
+                              value={stuRegEmail}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                setStuRegEmail(val);
+                                const codeFromMail = extractStudentCodeFromEmail(val);
+                                if (codeFromMail) {
+                                  setStuRegCode(codeFromMail);
+                                }
+                              }}
+                              placeholder="Nhập email sinh viên"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold text-slate-700">
+                              Mã số sinh viên <span className="text-rose-600">*</span>
+                            </label>
+                            <input
+                              type="text"
+                              required
+                              value={stuRegCode}
+                              onChange={(e) => setStuRegCode(e.target.value)}
+                              placeholder="Nhập mã số sinh viên"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-mono font-bold"
+                            />
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <label className="block text-xs font-bold text-slate-700">
+                              Mật khẩu tài khoản (Tối thiểu 6 ký tự){' '}
+                              <span className="text-rose-600">*</span>
+                            </label>
+                            <input
+                              type="password"
+                              required
+                              value={stuRegPassword}
+                              onChange={(e) => setStuRegPassword(e.target.value)}
+                              placeholder="Nhập mật khẩu bảo mật"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs sm:text-sm font-medium"
+                            />
+                          </div>
+
+                          {/* CONFIRM PASSWORD */}
+                          <div className="space-y-1.5 sm:col-span-2">
+                            <label className="block text-xs font-bold text-slate-700">
+                              Xác nhận mật khẩu <span className="text-rose-600">*</span>
+                            </label>
+                            <input
+                              type="password"
+                              required
+                              value={stuRegConfirmPassword}
+                              onChange={(e) => setStuRegConfirmPassword(e.target.value)}
+                              placeholder="Nhập lại đúng mật khẩu vừa tạo"
+                              className={`w-full px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm font-medium ${
+                                stuRegConfirmPassword && stuRegConfirmPassword !== stuRegPassword
+                                  ? 'border-rose-400 bg-rose-50/40'
+                                  : stuRegConfirmPassword && stuRegConfirmPassword === stuRegPassword
+                                  ? 'border-emerald-500 bg-emerald-50/30'
+                                  : 'border-slate-300'
+                              }`}
+                            />
+                            <AnimatePresence>
+                              {stuRegConfirmPassword && (
+                                <motion.div
+                                  initial={{ opacity: 0, y: -4 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  exit={{ opacity: 0, y: -4 }}
+                                  transition={{ duration: 0.16 }}
+                                  className={`text-[11px] font-semibold ${
+                                    stuRegConfirmPassword === stuRegPassword
+                                      ? 'text-emerald-700'
+                                      : 'text-rose-600'
                                   }`}
                                 >
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="text-xs sm:text-sm font-bold">
-                                      Cơ sở:{' '}
-                                      <span className={isApproved ? 'text-emerald-400' : 'text-amber-900'}>
-                                        {branchesMap[req.branchId]?.name}
-                                      </span>
+                                  {stuRegConfirmPassword === stuRegPassword
+                                    ? '✓ Mật khẩu xác nhận đã khớp'
+                                    : '✗ Mật khẩu xác nhận chưa khớp'}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </div>
+
+                        {/* SELECT WHICH HOMIES BRANCH THE STUDENT IS CURRENTLY AT */}
+                        <div className="space-y-2 pt-1">
+                          <label className="block text-xs sm:text-sm font-extrabold text-slate-800">
+                            Bạn đang ở Homies nào? (Chọn cơ sở đang đứng để nhân viên tại quầy duyệt tài khoản){' '}
+                            <span className="text-rose-600">*</span>
+                          </label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {branchesList.map((b) => {
+                              const isSelected = stuRegBranchId === b.id;
+                              return (
+                                <motion.button
+                                  key={b.id}
+                                  type="button"
+                                  whileTap={{ scale: 0.985 }}
+                                  onClick={() => setStuRegBranchId(b.id)}
+                                  className={`p-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer flex items-center justify-between gap-2 ${
+                                    isSelected
+                                      ? 'bg-emerald-50 border-[#165b40] ring-2 ring-[#165b40]/20 shadow-xs'
+                                      : 'bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                  }`}
+                                >
+                                  <div className="min-w-0">
+                                    <div className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                      {b.name}
                                     </div>
-                                    <span className="text-[11px] font-mono opacity-80">
-                                      Yêu cầu lúc {req.requestedAt}
-                                    </span>
+                                    <div className="text-[11px] text-slate-500 mt-0.5 truncate">
+                                      {b.address}
+                                    </div>
                                   </div>
-
-                                  {req.priorActivePassWarning && (
-                                    <div
-                                      className={`mt-2.5 p-2.5 rounded-xl border text-[11px] font-semibold ${
-                                        isApproved
-                                          ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
-                                          : 'bg-amber-100/90 border-amber-300 text-amber-900'
-                                      }`}
-                                    >
-                                      ⚠️ Đã đính kèm thông báo: Bạn đã được cấp mã lần đầu tại{' '}
-                                      <strong>{req.priorActivePassWarning.firstBranchName}</strong> (Mã:{' '}
-                                      <span className="font-mono font-bold">
-                                        {req.priorActivePassWarning.firstCode}
-                                      </span>{' '}
-                                      lúc {req.priorActivePassWarning.firstApprovedAt}) trong 2 tiếng qua.
-                                    </div>
-                                  )}
-
-                                  {isApproved ? (
-                                    <div className="mt-4 text-center space-y-2">
-                                      <div className="text-[10px] sm:text-[11px] font-bold text-emerald-300 tracking-wider">
-                                        MÃ SỐ RA VÀO 6 CHỮ SỐ (HIỆU LỰC 2 TIẾNG TẠI 1 CƠ SỞ)
-                                      </div>
-                                      <div className="text-3xl sm:text-5xl font-mono font-extrabold tracking-[0.2em] sm:tracking-[0.28em] text-amber-300 bg-slate-950 py-3.5 sm:py-4 px-3 sm:px-6 rounded-xl border border-emerald-500/40 select-all">
-                                        {req.code}
-                                      </div>
-                                      <div className="flex items-center justify-center gap-2 text-xs font-mono font-bold text-rose-300 pt-1">
-                                        <Timer className="w-4 h-4 animate-spin shrink-0" />
-                                        <span>
-                                          Hiệu lực còn lại: {formatCountdownMMSS(exp, nowTick)}
-                                        </span>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-amber-800">
-                                      <RefreshCw className="w-4 h-4 animate-spin text-amber-600 shrink-0" />
-                                      <span>
-                                        Đang chờ {branchesMap[req.branchId]?.name} xác nhận &amp;
-                                        phát mã số (hiệu lực 2 tiếng)...
-                                      </span>
-                                    </div>
-                                  )}
-                                </div>
+                                  <AnimatePresence>
+                                    {isSelected && (
+                                      <motion.span
+                                        initial={{ opacity: 0, scale: 0.8 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.8 }}
+                                        transition={QUICK_SPRING}
+                                        className="px-2.5 py-1 rounded-full bg-[#165b40] text-white text-[10px] font-bold whitespace-nowrap shrink-0"
+                                      >
+                                        Đang chọn ✓
+                                      </motion.span>
+                                    )}
+                                  </AnimatePresence>
+                                </motion.button>
                               );
                             })}
                           </div>
-                        )}
+                        </div>
+
+                        {/* ONLY PORTRAIT PHOTO REQUIRED */}
+                        <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                          <div className="flex flex-wrap items-center justify-between gap-1">
+                            <span className="text-xs sm:text-sm font-extrabold text-slate-900">
+                              Ảnh cá nhân sinh viên <span className="text-rose-600">*</span>
+                            </span>
+                            <span className="text-[11px] font-mono text-emerald-700 font-semibold">
+                              Chỉ cần ảnh cá nhân • JPEG &lt; 60KB
+                            </span>
+                          </div>
+                          <p className="text-xs text-slate-600 leading-relaxed">
+                            Cung cấp ảnh cá nhân rõ mặt để hiển thị trên Thẻ sinh viên số và để nhân
+                            viên tại quầy <strong>{branchesMap[stuRegBranchId]?.name}</strong> đối chiếu
+                            với thẻ sinh viên gốc trong lần đăng ký đầu tiên.
+                          </p>
+
+                          <div className="flex flex-wrap items-center gap-2.5">
+                            <motion.button
+                              whileTap={{ scale: 0.96 }}
+                              type="button"
+                              onClick={() => setLiveCameraTarget('portrait')}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                            >
+                              <Camera className="w-4 h-4 shrink-0" />
+                              <span>Mở Camera chụp ảnh</span>
+                            </motion.button>
+
+                            <motion.label
+                              whileTap={{ scale: 0.96 }}
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-bold transition-colors cursor-pointer"
+                            >
+                              <Upload className="w-4 h-4 text-emerald-700 shrink-0" />
+                              <span>Tải ảnh cá nhân lên</span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                onChange={handleStudentPortraitUpload}
+                                className="hidden"
+                              />
+                            </motion.label>
+                          </div>
+
+                          <AnimatePresence>
+                            {stuRegPortraitPhoto && (
+                              <motion.div
+                                initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                exit={{ opacity: 0, scale: 0.96 }}
+                                transition={SHEET_SPRING}
+                                className="pt-2 flex items-center gap-4"
+                              >
+                                <img
+                                  src={stuRegPortraitPhoto}
+                                  alt="Chân dung sinh viên"
+                                  className="w-24 sm:w-28 h-32 sm:h-36 object-cover rounded-xl border-2 border-[#165b40] shadow-xs shrink-0"
+                                />
+                                <div className="text-xs text-emerald-800 font-semibold space-y-1">
+                                  <div className="flex items-center gap-1.5">
+                                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                                    <span>Đã tải ảnh cá nhân hợp lệ</span>
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 font-normal">
+                                    Đã tự động tối ưu dung lượng chuẩn JPEG &lt; 60KB để đồng bộ tức thời.
+                                  </p>
+                                </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+                        </div>
+
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="submit"
+                          className="w-full py-3.5 px-5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-sm transition-colors cursor-pointer"
+                        >
+                          Hoàn tất Đăng ký &amp; Gửi tới {branchesMap[stuRegBranchId]?.name} phê duyệt
+                        </motion.button>
+                      </motion.form>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
+              ) : (
+                /* IF STUDENT IS LOGGED IN: SHOW PENDING STATUS OR APPROVED DIGITAL CARD + 2-HOUR PASS */
+                <motion.div
+                  key="student-logged-in"
+                  variants={subTabVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="space-y-8"
+                >
+                  {currentStudent.status === 'pending' ? (
+                    <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-amber-300 p-5 sm:p-8 shadow-xs space-y-5">
+                      <div className="flex items-start gap-3">
+                        <Clock className="w-6 h-6 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="space-y-1">
+                          <h2 className="text-lg font-extrabold text-slate-900">
+                            Hồ sơ Thẻ Sinh Viên Số đang chờ phê duyệt tại quầy
+                          </h2>
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Yêu cầu đăng ký của bạn đã được chuyển tới{' '}
+                            <strong className="text-[#165b40]">
+                              {branchesMap[currentStudent.registeredBranchId || 'homies_danang']
+                                ?.name ||
+                                currentStudent.registeredBranchName ||
+                                'Homies'}
+                            </strong>
+                            . Vui lòng xuất trình{' '}
+                            <strong>thẻ sinh viên gốc tại quầy ra vào Homies</strong> để nhân viên xác
+                            nhận kích hoạt lần đầu.
+                          </p>
+                        </div>
                       </div>
 
-                      {/* MOBILE ONLY: INLINE CHANGE PASSWORD PLACED BELOW ENTRY REQUEST STATUS & 6-DIGIT CODE SECTION */}
+                      <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <img
+                          src={currentStudent.portraitPhoto}
+                          alt="Portrait"
+                          className="w-28 h-36 object-cover rounded-xl border-2 border-[#165b40] shrink-0"
+                        />
+                        <div className="space-y-1.5 text-xs sm:text-sm text-slate-700 w-full min-w-0">
+                          <div>
+                            Họ và tên:{' '}
+                            <strong className="text-slate-900">{currentStudent.fullName}</strong>
+                          </div>
+                          <div>
+                            Mã số sinh viên:{' '}
+                            <strong className="font-mono text-[#165b40]">
+                              {currentStudent.studentCode}
+                            </strong>
+                          </div>
+                          <div className="break-all">
+                            Email sinh viên:{' '}
+                            <strong className="font-mono text-slate-900">{currentStudent.email}</strong>
+                          </div>
+                          <div>
+                            Cơ sở đăng ký phê duyệt:{' '}
+                            <strong className="text-emerald-800">
+                              {branchesMap[currentStudent.registeredBranchId || 'homies_danang']
+                                ?.name ||
+                                currentStudent.registeredBranchName ||
+                                'HOMIES Đa năng'}
+                            </strong>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* INLINE CHANGE PASSWORD FORM FOR PENDING STUDENT (OLD, NEW, CONFIRM PASSWORD) */}
                       <form
                         onSubmit={handlePopupChangeStudentPassword}
-                        className="lg:hidden pt-5 border-t border-slate-200 space-y-3"
+                        className="pt-4 border-t border-slate-200 space-y-3"
                       >
                         <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-900">
                           <KeyRound className="w-4 h-4 text-[#165b40] shrink-0" />
                           <span>Đổi mật khẩu Thẻ Sinh Viên Số</span>
                         </div>
-
-                        {changePassModalNotice && (
-                          <div
-                            className={`p-3 rounded-xl text-xs font-semibold border ${
-                              changePassModalNotice.type === 'error'
-                                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            }`}
-                          >
-                            {changePassModalNotice.text}
-                          </div>
-                        )}
-
-                        <div className="space-y-2.5">
+                        <AnimatePresence>
+                          {changePassModalNotice && (
+                            <motion.div
+                              key={changePassModalNotice.text}
+                              variants={noticeVariants}
+                              initial="initial"
+                              animate="animate"
+                              exit="exit"
+                              className={`p-2.5 rounded-xl text-xs font-semibold border ${
+                                changePassModalNotice.type === 'error'
+                                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                  : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                              }`}
+                            >
+                              {changePassModalNotice.text}
+                            </motion.div>
+                          )}
+                        </AnimatePresence>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                           <input
                             type="password"
                             required
                             value={changePassOldInput}
                             onChange={(e) => setChangePassOldInput(e.target.value)}
                             placeholder="Mật khẩu cũ"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
                           />
                           <input
                             type="password"
                             required
                             value={changePassNewInput}
                             onChange={(e) => setChangePassNewInput(e.target.value)}
-                            placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                            placeholder="Mật khẩu mới (≥ 6 ký tự)"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
                           />
                           <input
                             type="password"
@@ -5006,1457 +5100,2170 @@ function UseatifyMainApp() {
                             value={changePassConfirmInput}
                             onChange={(e) => setChangePassConfirmInput(e.target.value)}
                             placeholder="Nhập lại mật khẩu"
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                            className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-white"
                           />
-                          <button
-                            type="submit"
-                            className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs cursor-pointer"
-                          >
-                            Đổi mật khẩu
-                          </button>
                         </div>
+                        <motion.button
+                          whileTap={{ scale: 0.97 }}
+                          type="submit"
+                          className="px-4 py-2 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold transition-colors cursor-pointer"
+                        >
+                          Đổi mật khẩu
+                        </motion.button>
                       </form>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+                  ) : (
+                    /* APPROVED STUDENT VIEW: DIGITAL STUDENT CARD + TEMPORARY 6-DIGIT 2-HOUR PASS SERVICE */
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+                      {/* LEFT COLUMN: DIGITAL HOMIES STUDENT CARD */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.28, ease: SMOOTH_EASE }}
+                        className="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden"
+                      >
+                        {/* REDESIGNED CLEAN HEADER BAR FOR BOTH LAPTOP & PHONE (NO WRAPPED BADGE OR BROKEN WORDS) */}
+                        <div className="relative overflow-hidden bg-gradient-to-r from-[#165b40] to-[#1f7a56] px-4 sm:px-5 py-4 text-white space-y-1.5">
+                          <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -top-12 -right-12 w-36 h-36 rounded-full bg-white/10 blur-2xl"
+                          />
+                          <div className="relative flex items-center justify-between gap-2">
+                            <span className="text-[10px] sm:text-[11px] font-bold tracking-wider text-emerald-200 uppercase truncate">
+                              ĐHQGHN – TRƯỜNG ĐH NGOẠI NGỮ
+                            </span>
+                            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-950/55 border border-emerald-400/35 text-[11px] font-bold text-emerald-100 whitespace-nowrap shrink-0">
+                              ✓ Đã xác thực
+                            </span>
+                          </div>
+                          <h2 className="relative text-lg sm:text-xl font-extrabold tracking-tight leading-snug">
+                            THẺ SINH VIÊN SỐ ULIS
+                          </h2>
+                        </div>
+
+                        <div className="p-5 sm:p-6 space-y-5">
+                          <div className="flex items-start gap-3.5 sm:gap-4">
+                            <img
+                              src={currentStudent.portraitPhoto}
+                              alt={currentStudent.fullName}
+                              onClick={() =>
+                                setLightboxPhoto({
+                                  src: currentStudent.portraitPhoto,
+                                  caption: `Ảnh cá nhân SV ${currentStudent.fullName}`
+                                })
+                              }
+                              className="w-22 sm:w-24 h-30 sm:h-32 rounded-xl object-cover border-2 border-[#165b40] shadow-xs shrink-0 cursor-pointer hover:scale-[1.03] transition-transform duration-200"
+                            />
+                            <div className="space-y-2 text-xs min-w-0 flex-1">
+                              <div>
+                                <div className="text-[10px] text-slate-400 font-semibold">
+                                  HỌ VÀ TÊN SINH VIÊN
+                                </div>
+                                <div className="text-sm sm:text-base font-extrabold text-slate-900 break-words">
+                                  {currentStudent.fullName}
+                                </div>
+                              </div>
+                              <div>
+                                <div className="text-[10px] text-slate-400 font-semibold">
+                                  MÃ SỐ SINH VIÊN
+                                </div>
+                                <div className="text-sm font-mono font-bold text-[#165b40]">
+                                  {currentStudent.studentCode}
+                                </div>
+                              </div>
+                              <div>
+                                <div className="text-[10px] text-slate-400 font-semibold">
+                                  EMAIL SINH VIÊN ULIS
+                                </div>
+                                <div className="text-xs font-medium text-slate-700 break-all">
+                                  {currentStudent.email}
+                                </div>
+                              </div>
+                              <div>
+                                <div className="text-[10px] text-slate-400 font-semibold">
+                                  CƠ SỞ ĐĂNG KÝ KÍCH HOẠT
+                                </div>
+                                <div className="text-xs font-bold text-emerald-700">
+                                  {branchesMap[currentStudent.registeredBranchId || 'homies_danang']
+                                    ?.name ||
+                                    currentStudent.registeredBranchName ||
+                                    'Homies ULIS'}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* LAPTOP ONLY: COLLAPSIBLE "BẢO MẬT" SECTION PLACED RIGHT BELOW "CƠ SỞ ĐĂNG KÝ KÍCH HOẠT" */}
+                          <div className="hidden lg:block pt-4 border-t border-slate-200/90">
+                            <button
+                              type="button"
+                              onClick={() => setDesktopSecurityOpen((prev) => !prev)}
+                              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-slate-800 hover:text-[#165b40] transition-colors cursor-pointer select-none"
+                            >
+                              <span>Bảo mật</span>
+                              <motion.span
+                                animate={{ rotate: desktopSecurityOpen ? 180 : 0 }}
+                                transition={QUICK_SPRING}
+                                className="inline-flex"
+                              >
+                                <ChevronDown
+                                  className={`w-4 h-4 transition-colors ${
+                                    desktopSecurityOpen ? 'text-[#165b40]' : 'text-slate-600'
+                                  }`}
+                                />
+                              </motion.span>
+                            </button>
+
+                            <AnimatePresence initial={false}>
+                              {desktopSecurityOpen && (
+                                <motion.div
+                                  key="desktop-security-accordion"
+                                  variants={accordionVariants}
+                                  initial="initial"
+                                  animate="animate"
+                                  exit="exit"
+                                  className="overflow-hidden"
+                                >
+                                  <form
+                                    onSubmit={handlePopupChangeStudentPassword}
+                                    className="mt-3 space-y-2.5"
+                                  >
+                                    <AnimatePresence>
+                                      {changePassModalNotice && (
+                                        <motion.div
+                                          key={changePassModalNotice.text}
+                                          variants={noticeVariants}
+                                          initial="initial"
+                                          animate="animate"
+                                          exit="exit"
+                                          className={`p-2.5 rounded-xl text-xs font-semibold border ${
+                                            changePassModalNotice.type === 'error'
+                                              ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                              : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                          }`}
+                                        >
+                                          {changePassModalNotice.text}
+                                        </motion.div>
+                                      )}
+                                    </AnimatePresence>
+
+                                    <div className="space-y-2">
+                                      <input
+                                        type="password"
+                                        required
+                                        value={changePassOldInput}
+                                        onChange={(e) => setChangePassOldInput(e.target.value)}
+                                        placeholder="Mật khẩu cũ"
+                                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                                      />
+                                      <input
+                                        type="password"
+                                        required
+                                        value={changePassNewInput}
+                                        onChange={(e) => setChangePassNewInput(e.target.value)}
+                                        placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
+                                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                                      />
+                                      <input
+                                        type="password"
+                                        required
+                                        value={changePassConfirmInput}
+                                        onChange={(e) => setChangePassConfirmInput(e.target.value)}
+                                        placeholder="Nhập lại mật khẩu"
+                                        className="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                                      />
+                                      <motion.button
+                                        whileTap={{ scale: 0.985 }}
+                                        type="submit"
+                                        className="w-full py-2.5 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs cursor-pointer transition-colors"
+                                      >
+                                        Đổi mật khẩu
+                                      </motion.button>
+                                    </div>
+                                  </form>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                          </div>
+                        </div>
+                      </motion.div>
+
+                      {/* RIGHT COLUMN: REQUEST 2-HOUR ENTRY CODE (+ MOBILE CHANGE PASSWORD AT BOTTOM) */}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.28, delay: 0.05, ease: SMOOTH_EASE }}
+                        className="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-8 shadow-xs space-y-6"
+                      >
+                        <div className="space-y-1.5 border-b border-slate-200 pb-4">
+                          <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165b40]">
+                            <Ticket className="w-4 h-4 shrink-0" />
+                            <span>CẤP MÃ SỐ RA VÀO TRỰC TIẾP TRÊN WEBSITE (HIỆU LỰC 2 TIẾNG)</span>
+                          </div>
+                          <h3 className="text-lg sm:text-xl font-extrabold text-slate-900">
+                            Xin cấp mã số ra vào tại Cơ sở Homies
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                            Mỗi mã số 6 chữ số có hiệu lực trong <strong>2 tiếng (02:00:00)</strong>,
+                            chỉ ra vào được <strong>1 cơ sở</strong> và chỉ xin cấp lại tại cơ sở đó sau{' '}
+                            <strong>2 tiếng</strong>. Nếu đang trong 2 tiếng mà bạn xin cấp mã tại cơ sở
+                            khác, hệ thống sẽ gửi thông báo cho nhân viên đang phê duyệt về lần đầu mã
+                            số được cấp.
+                          </p>
+                        </div>
+
+                        <div className="space-y-3">
+                          <label className="block text-xs sm:text-sm font-bold text-slate-700">
+                            Chọn cơ sở Homies bạn muốn xin cấp mã ra vào:
+                          </label>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            {branchesList.map((b) => {
+                              const selected = stuSelectedBranchForEntry === b.id;
+                              const st = getSeatStatusInfo(b.used, b.total);
+                              return (
+                                <motion.button
+                                  key={b.id}
+                                  type="button"
+                                  whileTap={{ scale: 0.985 }}
+                                  onClick={() => setStuSelectedBranchForEntry(b.id)}
+                                  className={`p-3.5 rounded-xl border text-left transition-all duration-150 cursor-pointer ${
+                                    selected
+                                      ? 'bg-emerald-50/90 border-[#165b40] ring-2 ring-[#165b40]/20 shadow-xs'
+                                      : 'bg-slate-50 border-slate-200 hover:bg-slate-100 hover:border-slate-300'
+                                  }`}
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
+                                      {b.name}
+                                    </span>
+                                    <span className="text-[11px] font-mono font-bold text-emerald-700 whitespace-nowrap shrink-0 tabular-nums">
+                                      Trống {st.available}/{st.total}
+                                    </span>
+                                  </div>
+                                  <div className="text-[11px] text-slate-500 mt-1 truncate">
+                                    {b.address}
+                                  </div>
+                                </motion.button>
+                              );
+                            })}
+                          </div>
+
+                          <motion.button
+                            whileTap={{ scale: 0.985 }}
+                            type="button"
+                            onClick={() => handleRequestTemporaryEntry(stuSelectedBranchForEntry)}
+                            className="w-full py-3.5 px-4 sm:px-5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs sm:text-sm font-extrabold shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer mt-2 text-center"
+                          >
+                            <Ticket className="w-4 h-4 shrink-0" />
+                            <span>
+                              Yêu cầu xin cấp mã số ra vào (2 tiếng) tại{' '}
+                              {branchesMap[stuSelectedBranchForEntry]?.name}
+                            </span>
+                          </motion.button>
+                        </div>
+
+                        {/* Real-time Active / Pending Requests & 2-Hour Countdown Display */}
+                        <div className="space-y-3 pt-2 border-t border-slate-200">
+                          <h4 className="text-xs sm:text-sm font-extrabold text-slate-800">
+                            Trạng thái Yêu cầu &amp; Mã số ra vào (hiệu lực 2 tiếng) của bạn:
+                          </h4>
+
+                          {currentStudentEntryRequests.length === 0 ? (
+                            <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs sm:text-sm text-slate-500">
+                              Chưa có mã số ra vào nào đang trong thời hạn 2 tiếng.
+                            </div>
+                          ) : (
+                            <div className="space-y-3">
+                              <AnimatePresence mode="popLayout">
+                                {currentStudentEntryRequests.map((req) => {
+                                  const exp =
+                                    req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
+                                  const isApproved = req.status === 'approved' && req.code;
+                                  return (
+                                    <motion.div
+                                      key={req.id}
+                                      layout="position"
+                                      initial={{ opacity: 0, y: 10, scale: 0.97 }}
+                                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                                      exit={{ opacity: 0, scale: 0.96 }}
+                                      transition={SHEET_SPRING}
+                                      className={`p-4 sm:p-5 rounded-2xl border transition-colors duration-300 ${
+                                        isApproved
+                                          ? 'bg-slate-900 text-white border-emerald-500 shadow-lg'
+                                          : 'bg-amber-50/80 border-amber-300 text-slate-900'
+                                      }`}
+                                    >
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="text-xs sm:text-sm font-bold">
+                                          Cơ sở:{' '}
+                                          <span className={isApproved ? 'text-emerald-400' : 'text-amber-900'}>
+                                            {branchesMap[req.branchId]?.name}
+                                          </span>
+                                        </div>
+                                        <span className="text-[11px] font-mono opacity-80">
+                                          Yêu cầu lúc {req.requestedAt}
+                                        </span>
+                                      </div>
+
+                                      {req.priorActivePassWarning && (
+                                        <div
+                                          className={`mt-2.5 p-2.5 rounded-xl border text-[11px] font-semibold ${
+                                            isApproved
+                                              ? 'bg-amber-500/15 border-amber-400/40 text-amber-200'
+                                              : 'bg-amber-100/90 border-amber-300 text-amber-900'
+                                          }`}
+                                        >
+                                          ⚠️ Đã đính kèm thông báo: Bạn đã được cấp mã lần đầu tại{' '}
+                                          <strong>{req.priorActivePassWarning.firstBranchName}</strong> (Mã:{' '}
+                                          <span className="font-mono font-bold">
+                                            {req.priorActivePassWarning.firstCode}
+                                          </span>{' '}
+                                          lúc {req.priorActivePassWarning.firstApprovedAt}) trong 2 tiếng qua.
+                                        </div>
+                                      )}
+
+                                      {isApproved ? (
+                                        <motion.div
+                                          initial={{ opacity: 0, scale: 0.95 }}
+                                          animate={{ opacity: 1, scale: 1 }}
+                                          transition={SHEET_SPRING}
+                                          className="mt-4 text-center space-y-2"
+                                        >
+                                          <div className="text-[10px] sm:text-[11px] font-bold text-emerald-300 tracking-wider">
+                                            MÃ SỐ RA VÀO 6 CHỮ SỐ (HIỆU LỰC 2 TIẾNG TẠI 1 CƠ SỞ)
+                                          </div>
+                                          <div className="text-3xl sm:text-5xl font-mono font-extrabold tracking-[0.2em] sm:tracking-[0.28em] text-amber-300 bg-slate-950 py-3.5 sm:py-4 px-3 sm:px-6 rounded-xl border border-emerald-500/40 select-all tabular-nums">
+                                            {req.code}
+                                          </div>
+                                          <div className="flex items-center justify-center gap-2 text-xs font-mono font-bold text-rose-300 pt-1 tabular-nums">
+                                            <Timer className="w-4 h-4 animate-spin shrink-0" />
+                                            <span>
+                                              Hiệu lực còn lại: {formatCountdownMMSS(exp, nowTick)}
+                                            </span>
+                                          </div>
+                                        </motion.div>
+                                      ) : (
+                                        <div className="mt-2 flex items-center gap-2 text-xs font-semibold text-amber-800">
+                                          <RefreshCw className="w-4 h-4 animate-spin text-amber-600 shrink-0" />
+                                          <span>
+                                            Đang chờ {branchesMap[req.branchId]?.name} xác nhận &amp;
+                                            phát mã số (hiệu lực 2 tiếng)...
+                                          </span>
+                                        </div>
+                                      )}
+                                    </motion.div>
+                                  );
+                                })}
+                              </AnimatePresence>
+                            </div>
+                          )}
+                        </div>
+
+                        {/* MOBILE ONLY: INLINE CHANGE PASSWORD PLACED BELOW ENTRY REQUEST STATUS & 6-DIGIT CODE SECTION */}
+                        <form
+                          onSubmit={handlePopupChangeStudentPassword}
+                          className="lg:hidden pt-5 border-t border-slate-200 space-y-3"
+                        >
+                          <div className="flex items-center gap-2 text-xs sm:text-sm font-extrabold text-slate-900">
+                            <KeyRound className="w-4 h-4 text-[#165b40] shrink-0" />
+                            <span>Đổi mật khẩu Thẻ Sinh Viên Số</span>
+                          </div>
+
+                          <AnimatePresence>
+                            {changePassModalNotice && (
+                              <motion.div
+                                key={changePassModalNotice.text}
+                                variants={noticeVariants}
+                                initial="initial"
+                                animate="animate"
+                                exit="exit"
+                                className={`p-3 rounded-xl text-xs font-semibold border ${
+                                  changePassModalNotice.type === 'error'
+                                    ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                }`}
+                              >
+                                {changePassModalNotice.text}
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
+
+                          <div className="space-y-2.5">
+                            <input
+                              type="password"
+                              required
+                              value={changePassOldInput}
+                              onChange={(e) => setChangePassOldInput(e.target.value)}
+                              placeholder="Mật khẩu cũ"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                            />
+                            <input
+                              type="password"
+                              required
+                              value={changePassNewInput}
+                              onChange={(e) => setChangePassNewInput(e.target.value)}
+                              placeholder="Mật khẩu mới (tối thiểu 6 ký tự)"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                            />
+                            <input
+                              type="password"
+                              required
+                              value={changePassConfirmInput}
+                              onChange={(e) => setChangePassConfirmInput(e.target.value)}
+                              placeholder="Nhập lại mật khẩu"
+                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-medium bg-slate-50 focus:bg-white"
+                            />
+                            <motion.button
+                              whileTap={{ scale: 0.985 }}
+                              type="submit"
+                              className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                            >
+                              Đổi mật khẩu
+                            </motion.button>
+                          </div>
+                        </form>
+                      </motion.div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         )}
 
         {/* ==================================================================
             TAB 3: STAFF MANAGEMENT (5 ACCOUNTS, SEAT ±1, 6-DIGIT PASSES, MASTER STUDENT APPROVAL)
         ================================================================== */}
         {activeTab === 'staff' && (
-          <div className="space-y-8">
-            {!currentAccount ? (
-              <div className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-xs space-y-5">
-                <div className="text-center space-y-1">
-                  <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white mb-1">
-                    <Lock className="w-5 h-5 text-emerald-400" />
-                  </div>
-                  <h2 className="text-xl font-extrabold text-slate-900">
-                    Đăng nhập Quản trị viên (STAFF)
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Dành cho Ban Quản lý và Nhân sự trực tại các cơ sở Homies ULIS
-                  </p>
-                </div>
-
-                {loginError && (
-                  <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800">
-                    {loginError}
-                  </div>
-                )}
-
-                <form onSubmit={handleStaffLogin} className="space-y-4" autoComplete="off">
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">Tên đăng nhập</label>
-                    <input
-                      type="text"
-                      required
-                      autoComplete="off"
-                      value={loginUsername}
-                      onChange={(e) => setLoginUsername(e.target.value)}
-                      placeholder="Nhập tên đăng nhập"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono"
-                    />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-700">Mật khẩu</label>
-                    <input
-                      type="password"
-                      required
-                      autoComplete="new-password"
-                      value={loginPassword}
-                      onChange={(e) => setLoginPassword(e.target.value)}
-                      placeholder="Nhập mật khẩu"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold cursor-pointer"
-                  >
-                    Đăng nhập Hệ thống Quản trị
-                  </button>
-                </form>
-              </div>
-            ) : (
-              /* LOGGED-IN STAFF DASHBOARD */
-              <div className="space-y-6">
-                {/* Staff Top Status Bar */}
-                <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-400">
-                      {isMaster ? <Crown className="w-4 h-4 text-amber-400" /> : <UserCheck className="w-4 h-4" />}
-                      <span>{currentAccount.roleBadge}</span>
+          <motion.div
+            key="tab-staff"
+            variants={tabContentVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="space-y-8"
+          >
+            <AnimatePresence mode="wait" initial={false}>
+              {!currentAccount ? (
+                <motion.div
+                  key="staff-login"
+                  variants={subTabVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200/90 p-6 sm:p-8 shadow-sm space-y-5"
+                >
+                  <div className="text-center space-y-1">
+                    <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white mb-1 shadow-xs">
+                      <Lock className="w-5 h-5 text-emerald-400" />
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-extrabold">
-                      {currentAccount.displayName}
+                    <h2 className="text-xl font-extrabold text-slate-900">
+                      Đăng nhập Quản trị viên (STAFF)
                     </h2>
-                    <p className="text-xs text-slate-300">
-                      Tài khoản: <span className="font-mono font-bold">{currentAccount.username}</span>{' '}
-                      · Đồng bộ thời gian thực cùng Firebase &amp; IndexedDB
+                    <p className="text-xs text-slate-500">
+                      Dành cho Ban Quản lý và Nhân sự trực tại các cơ sở Homies ULIS
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-3">
-                    {isMaster && (
-                      <select
-                        value={masterSelectedBranch}
-                        onChange={(e) => setMasterSelectedBranch(e.target.value)}
-                        className="px-3.5 py-2 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white"
+                  <AnimatePresence>
+                    {loginError && (
+                      <motion.div
+                        key="staff-login-error"
+                        variants={noticeVariants}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs font-semibold text-rose-800"
                       >
-                        <option value="ALL">Quản lý tất cả 4 cơ sở Homies</option>
-                        {branchesList.map((b) => (
-                          <option key={b.id} value={b.id}>
-                            Chỉ xem: {b.name}
-                          </option>
-                        ))}
-                      </select>
+                        {loginError}
+                      </motion.div>
                     )}
+                  </AnimatePresence>
 
-                    <button
-                      type="button"
-                      onClick={handleStaffLogout}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold cursor-pointer"
-                    >
-                      <LogOut className="w-3.5 h-3.5" />
-                      <span>Đăng xuất</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* STAFF WORKSPACE: VERTICAL COLLAPSIBLE/PINNABLE SIDEBAR + MAIN PANEL */}
-                <div className="flex flex-col lg:flex-row gap-6 items-start">
-                  {/* Left Vertical Navigation Sidebar (Supports Pinning or Auto-Collapsing on Mouse Leave) */}
-                  <aside
-                    onMouseEnter={() => setIsStaffSidebarHovered(true)}
-                    onMouseLeave={() => setIsStaffSidebarHovered(false)}
-                    className={`w-full bg-white rounded-2xl border border-slate-200/90 shadow-xs transition-all duration-200 shrink-0 overflow-hidden ${
-                      isStaffSidebarPinned || isStaffSidebarHovered ? 'lg:w-72' : 'lg:w-20'
-                    }`}
-                  >
-                    {/* Sidebar Header with Pin / Auto-Collapse Toggle Button */}
-                    <div className="px-3.5 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
-                      <span
-                        className={`text-[11px] font-extrabold text-slate-500 uppercase tracking-wider truncate ${
-                          isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                        }`}
-                      >
-                        Danh mục Quản trị
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => setIsStaffSidebarPinned((prev) => !prev)}
-                        title={
-                          isStaffSidebarPinned
-                            ? 'Đang ghim thanh dọc (Bấm để tự động thu nhỏ khi không dùng)'
-                            : 'Đang tự thu nhỏ (Bấm để ghim cố định thanh dọc)'
-                        }
-                        className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
-                          isStaffSidebarPinned
-                            ? 'bg-emerald-50 text-[#165b40] border border-emerald-200'
-                            : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/80 mx-auto'
-                        }`}
-                      >
-                        <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
-                        {(isStaffSidebarPinned || isStaffSidebarHovered) && (
-                          <span>{isStaffSidebarPinned ? 'Đã ghim' : 'Tự thu nhỏ'}</span>
-                        )}
-                      </button>
+                  <form onSubmit={handleStaffLogin} className="space-y-4" autoComplete="off">
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-slate-700">Tên đăng nhập</label>
+                      <input
+                        type="text"
+                        required
+                        autoComplete="off"
+                        value={loginUsername}
+                        onChange={(e) => setLoginUsername(e.target.value)}
+                        placeholder="Nhập tên đăng nhập"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50/70 focus:bg-white transition-colors"
+                      />
                     </div>
 
-                    {/* Vertical Navigation Items (2-col grid on mobile so labels never squish, vertical sidebar on laptop) */}
-                    <nav className="p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('seats')}
-                        title="Cập nhật chỗ ngồi (+1/-1) & Ảnh cơ sở"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'seats'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <LayoutGrid className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Đếm chỗ (+1/-1) &amp; Ảnh cơ sở
-                          </span>
-                        </div>
-                      </button>
+                    <div className="space-y-1.5">
+                      <label className="block text-xs font-bold text-slate-700">Mật khẩu</label>
+                      <input
+                        type="password"
+                        required
+                        autoComplete="new-password"
+                        value={loginPassword}
+                        onChange={(e) => setLoginPassword(e.target.value)}
+                        placeholder="Nhập mật khẩu"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                      />
+                    </div>
 
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('entry_codes')}
-                        title="Cấp mã vào cửa tạm thời (6 số • Hiệu lực 2 tiếng)"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'entry_codes'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <Ticket className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Cấp mã vào tạm thời
-                          </span>
-                        </div>
-                        {pendingEntryRequestsCountForRole > 0 && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-rose-500 text-white shrink-0">
-                            {pendingEntryRequestsCountForRole}
-                          </span>
-                        )}
-                      </button>
-
-                      {/* AVAILABLE TO BOTH BRANCH STAFF AND MASTER ADMIN */}
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('student_approvals')}
-                        title="Duyệt Tài khoản Thẻ Sinh viên số"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'student_approvals'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <IdCard className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Duyệt Tài khoản Sinh viên
-                          </span>
-                        </div>
-                        {(pendingStudentAccountsCount + pendingPasswordResetStudents.length) > 0 && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-amber-500 text-slate-950 shrink-0">
-                            {pendingStudentAccountsCount + pendingPasswordResetStudents.length}
-                          </span>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('moderation')}
-                        title="Duyệt Đánh giá 5 sao"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'moderation'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <Star className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Duyệt Đánh giá 5 sao
-                          </span>
-                        </div>
-                        {pendingReviewsCountForCurrentRole > 0 && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-amber-500 text-slate-950 shrink-0">
-                            {pendingReviewsCountForCurrentRole}
-                          </span>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('suggestions')}
-                        title="Hòm thư Góp ý nội bộ"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'suggestions'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <Inbox className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Hòm thư Góp ý
-                          </span>
-                        </div>
-                        {unreadSuggestionsCountForCurrentRole > 0 && (
-                          <span className="px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-rose-500 text-white shrink-0">
-                            {unreadSuggestionsCountForCurrentRole}
-                          </span>
-                        )}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('branding_contact')}
-                        title="Thông tin Liên hệ"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'branding_contact'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <Phone className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Thông tin Liên hệ
-                          </span>
-                        </div>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => setStaffSubTab('account')}
-                        title="Đổi mật khẩu cá nhân"
-                        className={`w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                          staffSubTab === 'account'
-                            ? 'bg-[#165b40] text-white shadow-xs'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <KeyRound className="w-4 h-4 shrink-0" />
-                          <span
-                            className={`truncate ${
-                              isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
-                            }`}
-                          >
-                            Đổi mật khẩu cá nhân
-                          </span>
-                        </div>
-                      </button>
-                    </nav>
-                  </aside>
-
-                  {/* Right Main Content Area */}
-                  <div className="flex-1 w-full min-w-0">
-                    {/* STAFF SUB-TAB 1: SEAT COUNTER (+1 / -1) & BRANCH COVER PHOTOS */}
-                    {staffSubTab === 'seats' && (
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        {branchesList
-                          .filter((b) => activeManagedBranchIds.includes(b.id))
-                          .map((branch) => {
-                            const st = getSeatStatusInfo(branch.used, branch.total);
-                            const draftCover = branchCoverDrafts[branch.id];
-                            return (
-                              <div
-                                key={branch.id}
-                                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5"
-                              >
-                                {/* Card Header */}
-                                <div className="space-y-2.5 pb-3.5 border-b border-slate-100">
-                                  <div className="flex items-center justify-between gap-2 sm:gap-3">
-                                    <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 tracking-tight min-w-0">
-                                      <span className="truncate">{branch.name}</span>
-                                    </h3>
-
-                                    <span
-                                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold border shrink-0 whitespace-nowrap ${st.softBg} ${st.textAccent} ${st.cardAccentBorder}`}
-                                    >
-                                      <span className={`w-2 h-2 rounded-full ${st.barColor}`} />
-                                      <span>{st.label}</span>
-                                    </span>
-                                  </div>
-
-                                  <div className="flex items-center justify-between gap-2 flex-nowrap text-[11px] sm:text-xs text-slate-600">
-                                    <span
-                                      className="inline-flex items-center gap-1 font-medium text-slate-600 tracking-tight min-w-0"
-                                      title={branch.address}
-                                    >
-                                      <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                                      <span className="truncate">{branch.address}</span>
-                                    </span>
-
-                                    <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0">
-                                      <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 shrink-0" />
-                                      <span>
-                                        Cập nhật:{' '}
-                                        <strong className="text-slate-800 font-mono font-bold">
-                                          {branch.updatedAt}
-                                        </strong>
-                                      </span>
-                                    </span>
-                                  </div>
-                                </div>
-
-                                {/* Center Large Seat Display Box */}
-                                <div className="bg-slate-50 rounded-xl py-5 px-4 text-center border border-slate-200/70 space-y-1">
-                                  <div className="flex items-baseline justify-center gap-1.5 font-mono">
-                                    <span className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight">
-                                      {branch.used}
-                                    </span>
-                                    <span className="text-xl sm:text-2xl font-semibold text-slate-400">
-                                      / {branch.total}
-                                    </span>
-                                  </div>
-                                  <div className="text-xs sm:text-sm font-medium text-slate-600">
-                                    Đang sử dụng · Còn trống{' '}
-                                    <strong className={`font-bold ${st.textAccent}`}>
-                                      {st.available} chỗ
-                                    </strong>
-                                  </div>
-                                </div>
-
-                                {/* Occupancy Rate Bar */}
-                                <div className="space-y-2">
-                                  <div className="flex items-center justify-between text-xs font-bold">
-                                    <span className="text-slate-500">Công suất lấp đầy</span>
-                                    <span className={st.textAccent}>{st.occupancyRate}%</span>
-                                  </div>
-                                  <div
-                                    className={`w-full h-3 rounded-full overflow-hidden ${st.barTrack}`}
-                                  >
-                                    <div
-                                      className={`h-full rounded-full transition-all duration-300 ${st.barColor}`}
-                                      style={{ width: `${Math.min(100, st.occupancyRate)}%` }}
-                                    />
-                                  </div>
-                                </div>
-
-                                {/* Side-by-Side Large -1 (Khách rời đi) and +1 (Khách mới đến) Buttons */}
-                                <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => handleAdjustSeatCount(branch.id, -1)}
-                                    disabled={branch.used <= 0}
-                                    className="py-4 px-3 sm:px-4 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white flex flex-col items-center justify-center shadow-xs transition-all disabled:opacity-40 cursor-pointer"
-                                  >
-                                    <span className="text-2xl sm:text-3xl font-mono font-bold leading-none">
-                                      −1
-                                    </span>
-                                    <span className="text-xs font-semibold text-rose-50 mt-1.5">
-                                      Khách rời đi
-                                    </span>
-                                  </button>
-
-                                  <button
-                                    type="button"
-                                    onClick={() => handleAdjustSeatCount(branch.id, 1)}
-                                    disabled={branch.used >= branch.total}
-                                    className="py-4 px-3 sm:px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 active:scale-[0.99] text-white flex flex-col items-center justify-center shadow-xs transition-all disabled:opacity-40 cursor-pointer"
-                                  >
-                                    <span className="text-2xl sm:text-3xl font-mono font-bold leading-none">
-                                      +1
-                                    </span>
-                                    <span className="text-xs font-semibold text-emerald-50 mt-1.5">
-                                      Khách mới đến
-                                    </span>
-                                  </button>
-                                </div>
-
-                                {/* Branch Cover Image Management (Lưu vĩnh viễn) */}
-                                <div className="space-y-3 pt-4 border-t border-slate-100">
-                                  <div className="flex flex-wrap items-center justify-between gap-1.5">
-                                    <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
-                                      <ImageIcon className="w-4 h-4 text-[#165b40] shrink-0" />
-                                      <span>Ảnh mô tả {branch.name}</span>
-                                    </div>
-                                    <span className="text-[11px] font-semibold text-[#165b40]">
-                                      Đã đồng bộ
-                                    </span>
-                                  </div>
-
-                                  {(draftCover || branch.coverImg) && (
-                                    <img
-                                      src={draftCover || branch.coverImg}
-                                      alt={branch.name}
-                                      onClick={() =>
-                                        setLightboxPhoto({
-                                          src: draftCover || branch.coverImg,
-                                          caption: `Ảnh mô tả ${branch.name}`
-                                        })
-                                      }
-                                      className="w-full h-44 object-cover rounded-xl border border-slate-200 cursor-pointer hover:opacity-95"
-                                    />
-                                  )}
-
-                                  <div className="flex flex-wrap items-center justify-between gap-2">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      <input
-                                        ref={(el) => {
-                                          branchFileInputRefs.current[branch.id] = el;
-                                        }}
-                                        type="file"
-                                        accept="image/*"
-                                        onChange={(e) => handleSelectBranchCoverDraft(branch.id, e)}
-                                        className="hidden"
-                                      />
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          branchFileInputRefs.current[branch.id]?.click()
-                                        }
-                                        className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 cursor-pointer"
-                                      >
-                                        Chọn ảnh mới từ thiết bị
-                                      </button>
-                                      {draftCover && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleSaveBranchCoverPermanent(branch.id)}
-                                          className="px-4 py-2 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-xs font-bold text-white cursor-pointer"
-                                        >
-                                          ✓ Lưu ảnh vĩnh viễn
-                                        </button>
-                                      )}
-                                    </div>
-
-                                    {(draftCover || branch.coverImg) && (
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteBranchCoverPermanent(branch.id)}
-                                        className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
-                                      >
-                                        Xóa ảnh
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            );
-                          })}
+                    <motion.button
+                      whileTap={{ scale: 0.985 }}
+                      type="submit"
+                      className="w-full py-3 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                    >
+                      Đăng nhập Hệ thống Quản trị
+                    </motion.button>
+                  </form>
+                </motion.div>
+              ) : (
+                /* LOGGED-IN STAFF DASHBOARD */
+                <motion.div
+                  key="staff-dashboard"
+                  variants={subTabVariants}
+                  initial="initial"
+                  animate="animate"
+                  exit="exit"
+                  className="space-y-6"
+                >
+                  {/* Staff Top Status Bar */}
+                  <div className="bg-gradient-to-r from-slate-900 via-slate-900 to-[#0e3f2d] text-white rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-md border border-slate-800">
+                    <div className="space-y-1">
+                      <div className="inline-flex items-center gap-2 text-xs font-bold text-emerald-400">
+                        {isMaster ? <Crown className="w-4 h-4 text-amber-400" /> : <UserCheck className="w-4 h-4" />}
+                        <span>{currentAccount.roleBadge}</span>
                       </div>
-                    )}
+                      <h2 className="text-xl sm:text-2xl font-extrabold">
+                        {currentAccount.displayName}
+                      </h2>
+                      <p className="text-xs text-slate-300">
+                        Tài khoản: <span className="font-mono font-bold">{currentAccount.username}</span>{' '}
+                        · Đồng bộ thời gian thực cùng Firebase &amp; IndexedDB
+                      </p>
+                    </div>
 
-                    {/* STAFF SUB-TAB 2: TEMPORARY ENTRY PASS REQUESTS & 6-DIGIT CODE GENERATOR (2 HOURS) */}
-                    {staffSubTab === 'entry_codes' && (
-                      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-                        <div className="border-b border-slate-200 pb-4">
-                          <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                            Cấp mã số ra vào trực tiếp (6 chữ số · Hiệu lực 2 tiếng)
-                          </h3>
-                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-                            Khi bấm <strong>✓ Chấp nhận &amp; Phát mã 6 chữ số</strong>, hệ thống sinh
-                            một mã 6 chữ số hiệu lực trong <strong>2 tiếng (02:00:00)</strong> tại cơ sở đó.
-                            Nếu sinh viên đang có mã hiệu lực ở cơ sở khác mà tiếp tục xin cấp mã tại cơ sở
-                            này, hệ thống sẽ hiển thị <strong>Cảnh báo lần cấp đầu</strong> để Staff kiểm tra.
-                          </p>
-                        </div>
+                    <div className="flex flex-wrap items-center gap-3">
+                      {isMaster && (
+                        <select
+                          value={masterSelectedBranch}
+                          onChange={(e) => setMasterSelectedBranch(e.target.value)}
+                          className="px-3.5 py-2 rounded-xl bg-slate-800/90 hover:bg-slate-800 border border-slate-700 text-xs font-bold text-white transition-colors cursor-pointer"
+                        >
+                          <option value="ALL">Quản lý tất cả 4 cơ sở Homies</option>
+                          {branchesList.map((b) => (
+                            <option key={b.id} value={b.id}>
+                              Chỉ xem: {b.name}
+                            </option>
+                          ))}
+                        </select>
+                      )}
 
-                        {scopedEntryRequests.length === 0 ? (
-                          <div className="p-8 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
-                            Hiện không có yêu cầu xin cấp mã số ra vào nào tại cơ sở của bạn.
-                          </div>
-                        ) : (
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                            {scopedEntryRequests.map((req) => {
-                              const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
-                              const isApproved = req.status === 'approved' && req.code;
-                              return (
-                                <div
-                                  key={req.id}
-                                  className={`p-5 rounded-2xl border space-y-4 ${
-                                    isApproved
-                                      ? 'bg-slate-900 text-white border-emerald-500 shadow-md'
-                                      : req.priorActivePassWarning
-                                      ? 'bg-amber-50/70 border-amber-400 text-slate-900 shadow-xs'
-                                      : 'bg-slate-50 border-slate-200 text-slate-900'
-                                  }`}
-                                >
-                                  <div className="flex items-start justify-between gap-3">
-                                    <div className="flex items-center gap-3">
-                                      <img
-                                        src={req.portraitPhoto}
-                                        alt={req.studentName}
-                                        onClick={() =>
-                                          setLightboxPhoto({
-                                            src: req.portraitPhoto,
-                                            caption: `Ảnh thẻ chân dung SV ${req.studentName}`
-                                          })
-                                        }
-                                        className="w-14 h-16 rounded-xl object-cover border border-emerald-400 cursor-pointer shrink-0"
-                                      />
-                                      <div>
-                                        <div className="text-sm font-bold">
-                                          {req.studentName}
-                                        </div>
-                                        <div className="text-xs font-mono font-bold text-emerald-500">
-                                          MÃ SV: {req.studentCode}
-                                        </div>
-                                        <div className="text-[11px] opacity-80">
-                                          Xin vào: <strong>{branchesMap[req.branchId]?.name}</strong>
-                                        </div>
-                                      </div>
-                                    </div>
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.96 }}
+                        type="button"
+                        onClick={handleStaffLogout}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                      >
+                        <LogOut className="w-3.5 h-3.5" />
+                        <span>Đăng xuất</span>
+                      </motion.button>
+                    </div>
+                  </div>
 
-                                    <button
-                                      type="button"
-                                      onClick={() => handleStaffRejectOrClearEntryRequest(req.id)}
-                                      className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs cursor-pointer"
-                                      title="Xóa / Đóng yêu cầu"
-                                    >
-                                      <Trash2 className="w-4 h-4" />
-                                    </button>
-                                  </div>
-
-                                  {/* CROSS-BRANCH ACTIVE 2-HOUR PASS WARNING FOR APPROVING STAFF */}
-                                  {req.priorActivePassWarning && (
-                                    <div className="p-3.5 rounded-xl bg-amber-100/95 border border-amber-400 text-amber-950 text-xs space-y-1">
-                                      <div className="font-bold flex items-center gap-1.5 text-amber-900">
-                                        <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
-                                        <span>Cảnh báo: Đã được cấp mã tại cơ sở khác trong 2 tiếng qua</span>
-                                      </div>
-                                      <p className="leading-relaxed">
-                                        Sinh viên này đã được cấp mã số lần đầu tại{' '}
-                                        <strong>{req.priorActivePassWarning.firstBranchName}</strong>{' '}
-                                        (Mã: <span className="font-mono font-bold">{req.priorActivePassWarning.firstCode}</span>)
-                                        lúc <strong>{req.priorActivePassWarning.firstApprovedAt || req.priorActivePassWarning.firstIssuedAtText}</strong> và mã đó
-                                        hiện vẫn đang trong thời hạn 2 tiếng.
-                                      </p>
-                                    </div>
-                                  )}
-
-                                  {isApproved ? (
-                                    <div className="bg-slate-950 p-4 rounded-xl border border-emerald-500/40 text-center space-y-1.5">
-                                      <div className="text-[10px] font-bold text-emerald-300 tracking-wider">
-                                        MÃ 6 SỐ ĐANG HIỂN THỊ ĐỒNG THỜI TRÊN MÀN HÌNH SINH VIÊN (HIỆU LỰC 2 TIẾNG)
-                                      </div>
-                                      <div className="text-3xl sm:text-4xl font-mono font-extrabold tracking-[0.26em] text-amber-300">
-                                        {req.code}
-                                      </div>
-                                      <div className="text-xs font-mono font-bold text-rose-300 flex items-center justify-center gap-1.5">
-                                        <Timer className="w-3.5 h-3.5 animate-spin" />
-                                        <span>Còn hiệu lực: {formatCountdownMMSS(exp, nowTick)}</span>
-                                      </div>
-                                    </div>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleStaffApproveEntryRequest(req.id)}
-                                      className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs cursor-pointer"
-                                    >
-                                      ✓ Chấp nhận &amp; Phát mã 6 chữ số (Hiệu lực 2 tiếng)
-                                    </button>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
+                  {/* STAFF WORKSPACE: VERTICAL COLLAPSIBLE/PINNABLE SIDEBAR + MAIN PANEL */}
+                  <div className="flex flex-col lg:flex-row gap-6 items-start">
+                    {/* Left Vertical Navigation Sidebar (Supports Pinning or Auto-Collapsing on Mouse Leave) */}
+                    <aside
+                      onMouseEnter={() => setIsStaffSidebarHovered(true)}
+                      onMouseLeave={() => setIsStaffSidebarHovered(false)}
+                      className={`w-full bg-white rounded-2xl border border-slate-200/90 shadow-xs transition-[width] duration-250 ease-out shrink-0 overflow-hidden ${
+                        isStaffSidebarPinned || isStaffSidebarHovered ? 'lg:w-72' : 'lg:w-20'
+                      }`}
+                    >
+                      {/* Sidebar Header with Pin / Auto-Collapse Toggle Button */}
+                      <div className="px-3.5 py-3 border-b border-slate-100 flex items-center justify-between gap-2 bg-slate-50/70">
+                        <span
+                          className={`text-[11px] font-extrabold text-slate-500 uppercase tracking-wider truncate ${
+                            isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                          }`}
+                        >
+                          Danh mục Quản trị
+                        </span>
+                        <motion.button
+                          whileTap={{ scale: 0.95 }}
+                          type="button"
+                          onClick={() => setIsStaffSidebarPinned((prev) => !prev)}
+                          title={
+                            isStaffSidebarPinned
+                              ? 'Đang ghim thanh dọc (Bấm để tự động thu nhỏ khi không dùng)'
+                              : 'Đang tự thu nhỏ (Bấm để ghim cố định thanh dọc)'
+                          }
+                          className={`hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-colors cursor-pointer ${
+                            isStaffSidebarPinned
+                              ? 'bg-emerald-50 text-[#165b40] border border-emerald-200'
+                              : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/80 mx-auto'
+                          }`}
+                        >
+                          <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+                          {(isStaffSidebarPinned || isStaffSidebarHovered) && (
+                            <span className="whitespace-nowrap">{isStaffSidebarPinned ? 'Đã ghim' : 'Tự thu nhỏ'}</span>
+                          )}
+                        </motion.button>
                       </div>
-                    )}
 
-                    {/* STAFF SUB-TAB 3: STUDENT ACCOUNT APPROVAL & LOOKUP (ALL HOMIES STAFF & ADMIN) */}
-                    {staffSubTab === 'student_approvals' && (
-                      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6">
-                        <div className="border-b border-slate-200 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                          <div className="space-y-1">
-                            <h3 className="text-lg sm:text-xl font-bold text-slate-900">
-                              Quản lý &amp; Duyệt Tài khoản Thẻ sinh viên số
-                            </h3>
-                            <p className="text-xs text-slate-600 leading-relaxed">
-                              Danh sách tự động sắp xếp theo ngày đăng ký ({scopedStudentAccounts.length} tài khoản
-                              · Chờ duyệt: <strong>{pendingStudentAccountsCount}</strong>). Bấm vào từng sinh viên để
-                              xem chi tiết cơ sở ULIS đăng ký, ngày đăng ký và phê duyệt / xóa tài khoản.
-                            </p>
-                          </div>
-
-                          {/* Top-Right Student Code Lookup Bar */}
-                          <div className="relative w-full sm:w-80 shrink-0">
-                            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                            <input
-                              type="text"
-                              value={studentSearchCode}
-                              onChange={(e) => setStudentSearchCode(e.target.value)}
-                              placeholder="Nhập mã sinh viên để tra cứu..."
-                              className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono font-bold text-slate-800 focus:bg-white focus:border-[#165b40] outline-none"
+                      {/* Vertical Navigation Items (2-col grid on mobile so labels never squish, vertical sidebar on laptop) */}
+                      <nav className="p-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('seats')}
+                          title="Cập nhật chỗ ngồi (+1/-1) & Ảnh cơ sở"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'seats'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'seats' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
                             />
-                            {studentSearchCode && (
-                              <button
-                                type="button"
-                                onClick={() => setStudentSearchCode('')}
-                                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
-                              >
-                                <X className="w-3.5 h-3.5" />
-                              </button>
-                            )}
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <LayoutGrid className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Đếm chỗ (+1/-1) &amp; Ảnh cơ sở
+                            </span>
                           </div>
-                        </div>
+                        </motion.button>
 
-                        {/* NOTIFICATION BANNER FOR PASSWORD RESET REQUESTS FROM STUDENTS */}
-                        {pendingPasswordResetStudents.length > 0 && (
-                          <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 space-y-3.5 shadow-xs">
-                            <div className="flex items-center justify-between gap-2">
-                              <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-950">
-                                <KeyRound className="w-4 h-4 text-amber-700 shrink-0" />
-                                <span>
-                                  Yêu cầu xin cấp lại mật khẩu Thẻ Sinh Viên Số (
-                                  {pendingPasswordResetStudents.length})
-                                </span>
-                              </div>
-                            </div>
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('entry_codes')}
+                          title="Cấp mã vào cửa tạm thời (6 số • Hiệu lực 2 tiếng)"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'entry_codes'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'entry_codes' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <Ticket className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Cấp mã vào tạm thời
+                            </span>
+                          </div>
+                          {pendingEntryRequestsCountForRole > 0 && (
+                            <span className="relative z-10 px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-rose-500 text-white shrink-0">
+                              {pendingEntryRequestsCountForRole}
+                            </span>
+                          )}
+                        </motion.button>
 
-                            <div className="space-y-3">
-                              {pendingPasswordResetStudents.map((stu) => (
-                                <div
-                                  key={`pw_reset_${stu.id}`}
-                                  className="p-3.5 sm:p-4 rounded-xl bg-white border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                                >
-                                  <div className="flex items-center gap-3 min-w-0">
-                                    {stu.portraitPhoto && (
-                                      <img
-                                        src={stu.portraitPhoto}
-                                        alt={stu.fullName}
-                                        onClick={() =>
-                                          setLightboxPhoto({
-                                            src: stu.portraitPhoto,
-                                            caption: `Ảnh thẻ chân dung SV ${stu.fullName} (${stu.studentCode})`
-                                          })
-                                        }
-                                        className="w-12 h-14 rounded-lg object-cover border border-amber-300 cursor-pointer shrink-0"
-                                      />
-                                    )}
-                                    <div className="space-y-0.5 text-xs min-w-0">
-                                      <div className="font-bold text-slate-900 text-sm truncate">
-                                        {stu.fullName}
+                        {/* AVAILABLE TO BOTH BRANCH STAFF AND MASTER ADMIN */}
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('student_approvals')}
+                          title="Duyệt Tài khoản Thẻ Sinh viên số"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'student_approvals'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'student_approvals' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <IdCard className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Duyệt Tài khoản Sinh viên
+                            </span>
+                          </div>
+                          {(pendingStudentAccountsCount + pendingPasswordResetStudents.length) > 0 && (
+                            <span className="relative z-10 px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-amber-500 text-slate-950 shrink-0">
+                              {pendingStudentAccountsCount + pendingPasswordResetStudents.length}
+                            </span>
+                          )}
+                        </motion.button>
+
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('moderation')}
+                          title="Duyệt Đánh giá 5 sao"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'moderation'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'moderation' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <Star className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Duyệt Đánh giá 5 sao
+                            </span>
+                          </div>
+                          {pendingReviewsCountForCurrentRole > 0 && (
+                            <span className="relative z-10 px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-amber-500 text-slate-950 shrink-0">
+                              {pendingReviewsCountForCurrentRole}
+                            </span>
+                          )}
+                        </motion.button>
+
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('suggestions')}
+                          title="Hòm thư Góp ý nội bộ"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'suggestions'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'suggestions' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <Inbox className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Hòm thư Góp ý
+                            </span>
+                          </div>
+                          {unreadSuggestionsCountForCurrentRole > 0 && (
+                            <span className="relative z-10 px-1.5 py-0.5 text-[10px] font-mono font-extrabold rounded-full bg-rose-500 text-white shrink-0">
+                              {unreadSuggestionsCountForCurrentRole}
+                            </span>
+                          )}
+                        </motion.button>
+
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('branding_contact')}
+                          title="Thông tin Liên hệ"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'branding_contact'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'branding_contact' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <Phone className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Thông tin Liên hệ
+                            </span>
+                          </div>
+                        </motion.button>
+
+                        <motion.button
+                          whileTap={{ scale: 0.985 }}
+                          type="button"
+                          onClick={() => setStaffSubTab('account')}
+                          title="Đổi mật khẩu cá nhân"
+                          className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
+                            staffSubTab === 'account'
+                              ? 'text-white'
+                              : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          {staffSubTab === 'account' && (
+                            <motion.span
+                              layoutId="staffSidebarActiveBg"
+                              transition={QUICK_SPRING}
+                              className="absolute inset-0 rounded-xl bg-[#165b40] shadow-xs"
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center gap-2.5 sm:gap-3 min-w-0">
+                            <KeyRound className="w-4 h-4 shrink-0" />
+                            <span
+                              className={`truncate ${
+                                isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
+                              }`}
+                            >
+                              Đổi mật khẩu cá nhân
+                            </span>
+                          </div>
+                        </motion.button>
+                      </nav>
+                    </aside>
+
+                    {/* Right Main Content Area */}
+                    <div className="flex-1 w-full min-w-0">
+                      <AnimatePresence mode="wait" initial={false}>
+                        {/* STAFF SUB-TAB 1: SEAT COUNTER (+1 / -1) & BRANCH COVER PHOTOS */}
+                        {staffSubTab === 'seats' && (
+                          <motion.div
+                            key="staff-sub-seats"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className="grid grid-cols-1 md:grid-cols-2 gap-6"
+                          >
+                            {branchesList
+                              .filter((b) => activeManagedBranchIds.includes(b.id))
+                              .map((branch) => {
+                                const st = getSeatStatusInfo(branch.used, branch.total);
+                                const draftCover = branchCoverDrafts[branch.id];
+                                return (
+                                  <motion.div
+                                    key={branch.id}
+                                    layout
+                                    transition={SOFT_TWEEN}
+                                    className="bg-white rounded-2xl border border-slate-200 hover:border-emerald-300/80 hover:shadow-md p-4 sm:p-6 shadow-xs transition-[border-color,box-shadow] duration-200 space-y-5"
+                                  >
+                                    {/* Card Header */}
+                                    <div className="space-y-2.5 pb-3.5 border-b border-slate-100">
+                                      <div className="flex items-center justify-between gap-2 sm:gap-3">
+                                        <h3 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2 tracking-tight min-w-0">
+                                          <span className="truncate">{branch.name}</span>
+                                        </h3>
+
+                                        <span
+                                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-bold border shrink-0 whitespace-nowrap transition-colors duration-200 ${st.softBg} ${st.textAccent} ${st.cardAccentBorder}`}
+                                        >
+                                          <span className={`w-2 h-2 rounded-full ${st.barColor}`} />
+                                          <span>{st.label}</span>
+                                        </span>
                                       </div>
-                                      <div className="font-mono font-bold text-[#165b40]">
-                                        MÃ SV: {stu.studentCode} · {stu.email}
+
+                                      <div className="flex items-center justify-between gap-2 flex-nowrap text-[11px] sm:text-xs text-slate-600">
+                                        <span
+                                          className="inline-flex items-center gap-1 font-medium text-slate-600 tracking-tight min-w-0"
+                                          title={branch.address}
+                                        >
+                                          <MapPin className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
+                                          <span className="truncate">{branch.address}</span>
+                                        </span>
+
+                                        <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0">
+                                          <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 shrink-0" />
+                                          <span>
+                                            Cập nhật:{' '}
+                                            <strong className="text-slate-800 font-mono font-bold">
+                                              {branch.updatedAt}
+                                            </strong>
+                                          </span>
+                                        </span>
                                       </div>
-                                      <div className="text-[11px] text-slate-500">
-                                        Yêu cầu lúc: {stu.passwordResetRequestedAt || 'Vừa xong'} · Cơ sở:{' '}
-                                        <strong>
-                                          {branchesMap[stu.registeredBranchId || 'homies_danang']
-                                            ?.name ||
-                                            stu.registeredBranchName ||
-                                            'Homies'}
+                                    </div>
+
+                                    {/* Center Large Seat Display Box */}
+                                    <div className="bg-slate-50 rounded-xl py-5 px-4 text-center border border-slate-200/70 space-y-1">
+                                      <div className="flex items-baseline justify-center gap-1.5 font-mono">
+                                        <AnimatedNumber
+                                          value={branch.used}
+                                          className="text-4xl sm:text-5xl font-bold text-slate-900 tracking-tight"
+                                        />
+                                        <span className="text-xl sm:text-2xl font-semibold text-slate-400">
+                                          / {branch.total}
+                                        </span>
+                                      </div>
+                                      <div className="text-xs sm:text-sm font-medium text-slate-600">
+                                        Đang sử dụng · Còn trống{' '}
+                                        <strong className={`font-bold ${st.textAccent}`}>
+                                          <AnimatedNumber value={st.available} /> chỗ
                                         </strong>
                                       </div>
                                     </div>
-                                  </div>
 
-                                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleStaffApprovePasswordReset(stu.id, 'approve')
-                                      }
-                                      className="px-4 py-2 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                                    >
-                                      ✓ Chấp thuận cấp lại mật khẩu
-                                    </button>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        handleStaffApprovePasswordReset(stu.id, 'reject')
-                                      }
-                                      className="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold cursor-pointer"
-                                    >
-                                      Từ chối
-                                    </button>
-                                  </div>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
+                                    {/* Occupancy Rate Bar */}
+                                    <div className="space-y-2">
+                                      <div className="flex items-center justify-between text-xs font-bold">
+                                        <span className="text-slate-500">Công suất lấp đầy</span>
+                                        <span className={`font-mono ${st.textAccent}`}>
+                                          <AnimatedNumber value={st.occupancyRate} />%
+                                        </span>
+                                      </div>
+                                      <OccupancyBar
+                                        occupancyRate={st.occupancyRate}
+                                        barColor={st.barColor}
+                                        barTrack={st.barTrack}
+                                        heightClass="h-3"
+                                      />
+                                    </div>
+
+                                    {/* Side-by-Side Large -1 (Khách rời đi) and +1 (Khách mới đến) Buttons */}
+                                    <div className="grid grid-cols-2 gap-3 sm:gap-4 pt-1">
+                                      <motion.button
+                                        whileHover={branch.used > 0 ? { y: -1 } : undefined}
+                                        whileTap={branch.used > 0 ? { scale: 0.95 } : undefined}
+                                        transition={QUICK_SPRING}
+                                        type="button"
+                                        onClick={() => handleAdjustSeatCount(branch.id, -1)}
+                                        disabled={branch.used <= 0}
+                                        className="py-4 px-3 sm:px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white flex flex-col items-center justify-center shadow-xs hover:shadow-sm transition-colors disabled:opacity-40 cursor-pointer"
+                                      >
+                                        <span className="text-2xl sm:text-3xl font-mono font-bold leading-none">
+                                          −1
+                                        </span>
+                                        <span className="text-xs font-semibold text-rose-50 mt-1.5">
+                                          Khách rời đi
+                                        </span>
+                                      </motion.button>
+
+                                      <motion.button
+                                        whileHover={branch.used < branch.total ? { y: -1 } : undefined}
+                                        whileTap={branch.used < branch.total ? { scale: 0.95 } : undefined}
+                                        transition={QUICK_SPRING}
+                                        type="button"
+                                        onClick={() => handleAdjustSeatCount(branch.id, 1)}
+                                        disabled={branch.used >= branch.total}
+                                        className="py-4 px-3 sm:px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white flex flex-col items-center justify-center shadow-xs hover:shadow-sm transition-colors disabled:opacity-40 cursor-pointer"
+                                      >
+                                        <span className="text-2xl sm:text-3xl font-mono font-bold leading-none">
+                                          +1
+                                        </span>
+                                        <span className="text-xs font-semibold text-emerald-50 mt-1.5">
+                                          Khách mới đến
+                                        </span>
+                                      </motion.button>
+                                    </div>
+
+                                    {/* Branch Cover Image Management (Lưu vĩnh viễn) */}
+                                    <div className="space-y-3 pt-4 border-t border-slate-100">
+                                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                                        <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+                                          <ImageIcon className="w-4 h-4 text-[#165b40] shrink-0" />
+                                          <span>Ảnh mô tả {branch.name}</span>
+                                        </div>
+                                        <span className="text-[11px] font-semibold text-[#165b40]">
+                                          Đã đồng bộ
+                                        </span>
+                                      </div>
+
+                                      <AnimatePresence>
+                                        {(draftCover || branch.coverImg) && (
+                                          <motion.div
+                                            key={draftCover || branch.coverImg}
+                                            initial={{ opacity: 0, scale: 0.98 }}
+                                            animate={{ opacity: 1, scale: 1 }}
+                                            exit={{ opacity: 0, scale: 0.98 }}
+                                            transition={SOFT_TWEEN}
+                                            className="overflow-hidden rounded-xl border border-slate-200 group"
+                                          >
+                                            <img
+                                              src={draftCover || branch.coverImg}
+                                              alt={branch.name}
+                                              onClick={() =>
+                                                setLightboxPhoto({
+                                                  src: draftCover || branch.coverImg,
+                                                  caption: `Ảnh mô tả ${branch.name}`
+                                                })
+                                              }
+                                              className="w-full h-44 object-cover cursor-pointer transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                                            />
+                                          </motion.div>
+                                        )}
+                                      </AnimatePresence>
+
+                                      <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <input
+                                            ref={(el) => {
+                                              branchFileInputRefs.current[branch.id] = el;
+                                            }}
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={(e) => handleSelectBranchCoverDraft(branch.id, e)}
+                                            className="hidden"
+                                          />
+                                          <motion.button
+                                            whileTap={{ scale: 0.97 }}
+                                            type="button"
+                                            onClick={() =>
+                                              branchFileInputRefs.current[branch.id]?.click()
+                                            }
+                                            className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 transition-colors cursor-pointer"
+                                          >
+                                            Chọn ảnh mới từ thiết bị
+                                          </motion.button>
+                                          <AnimatePresence>
+                                            {draftCover && (
+                                              <motion.button
+                                                initial={{ opacity: 0, scale: 0.92 }}
+                                                animate={{ opacity: 1, scale: 1 }}
+                                                exit={{ opacity: 0, scale: 0.92 }}
+                                                whileTap={{ scale: 0.96 }}
+                                                transition={QUICK_SPRING}
+                                                type="button"
+                                                onClick={() => handleSaveBranchCoverPermanent(branch.id)}
+                                                className="px-4 py-2 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-xs font-bold text-white shadow-xs transition-colors cursor-pointer"
+                                              >
+                                                ✓ Lưu ảnh vĩnh viễn
+                                              </motion.button>
+                                            )}
+                                          </AnimatePresence>
+                                        </div>
+
+                                        {(draftCover || branch.coverImg) && (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleDeleteBranchCoverPermanent(branch.id)}
+                                            className="text-xs font-semibold text-rose-600 hover:underline cursor-pointer"
+                                          >
+                                            Xóa ảnh
+                                          </button>
+                                        )}
+                                      </div>
+                                    </div>
+                                  </motion.div>
+                                );
+                              })}
+                          </motion.div>
                         )}
 
-                        {scopedStudentAccounts.length === 0 ? (
-                          <div className="p-8 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
-                            {studentSearchCode.trim()
-                              ? `Không tìm thấy sinh viên nào có mã sinh viên chứa "${studentSearchCode.trim()}".`
-                              : 'Chưa có sinh viên nào đăng ký Thẻ sinh viên số.'}
-                          </div>
-                        ) : (
-                          <div className="space-y-3">
-                            {scopedStudentAccounts.map((stu) => {
-                              const isPending = stu.status === 'pending';
-                              const isPendingPwReset = stu.passwordResetStatus === 'pending';
-                              const isExpanded = expandedStudentId === stu.id;
-                              const regBranch = branchesMap[stu.registeredBranchId || 'homies_danang'];
-                              return (
-                                <div
-                                  key={stu.id}
-                                  className={`rounded-2xl border transition-all overflow-hidden ${
-                                    isPending || isPendingPwReset
-                                      ? 'bg-amber-50/40 border-amber-300'
-                                      : 'bg-slate-50/80 border-slate-200'
-                                  }`}
-                                >
-                                  {/* COMPACT EXTERIOR: ONLY NAME & STUDENT CODE */}
-                                  <button
-                                    type="button"
-                                    onClick={() =>
-                                      setExpandedStudentId((prev) => (prev === stu.id ? null : stu.id))
-                                    }
-                                    className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
-                                  >
-                                    <div className="flex flex-wrap items-center gap-3 min-w-0">
-                                      <span className="text-base font-bold text-slate-900">
-                                        {stu.fullName}
-                                      </span>
-                                      <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-mono font-bold text-[#165b40]">
-                                        MÃ SV: {stu.studentCode}
-                                      </span>
-                                      <span
-                                        className={`text-[11px] font-bold px-2 py-0.5 rounded ${
-                                          isPending
-                                            ? 'bg-amber-200 text-amber-950'
-                                            : 'bg-emerald-100 text-emerald-900'
+                        {/* STAFF SUB-TAB 2: TEMPORARY ENTRY PASS REQUESTS & 6-DIGIT CODE GENERATOR (2 HOURS) */}
+                        {staffSubTab === 'entry_codes' && (
+                          <motion.div
+                            key="staff-sub-entry-codes"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6"
+                          >
+                            <div className="border-b border-slate-200 pb-4">
+                              <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                                Cấp mã số ra vào trực tiếp (6 chữ số · Hiệu lực 2 tiếng)
+                              </h3>
+                              <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                                Khi bấm <strong>✓ Chấp nhận &amp; Phát mã 6 chữ số</strong>, hệ thống sinh
+                                một mã 6 chữ số hiệu lực trong <strong>2 tiếng (02:00:00)</strong> tại cơ sở đó.
+                                Nếu sinh viên đang có mã hiệu lực ở cơ sở khác mà tiếp tục xin cấp mã tại cơ sở
+                                này, hệ thống sẽ hiển thị <strong>Cảnh báo lần cấp đầu</strong> để Staff kiểm tra.
+                              </p>
+                            </div>
+
+                            {scopedEntryRequests.length === 0 ? (
+                              <div className="p-8 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
+                                Hiện không có yêu cầu xin cấp mã số ra vào nào tại cơ sở của bạn.
+                              </div>
+                            ) : (
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <AnimatePresence mode="popLayout">
+                                  {scopedEntryRequests.map((req) => {
+                                    const exp = req.passExpiresAt || req.expiresAt || req.codeExpiresAtMs;
+                                    const isApproved = req.status === 'approved' && req.code;
+                                    return (
+                                      <motion.div
+                                        key={req.id}
+                                        layout
+                                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.95 }}
+                                        transition={SOFT_TWEEN}
+                                        className={`p-5 rounded-2xl border space-y-4 transition-colors duration-200 ${
+                                          isApproved
+                                            ? 'bg-slate-900 text-white border-emerald-500 shadow-md'
+                                            : req.priorActivePassWarning
+                                            ? 'bg-amber-50/70 border-amber-400 text-slate-900 shadow-xs'
+                                            : 'bg-slate-50 border-slate-200 text-slate-900'
                                         }`}
                                       >
-                                        {isPending ? 'Chờ duyệt' : 'Đã kích hoạt'}
-                                      </span>
-                                      {isPendingPwReset && (
-                                        <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white">
-                                          Xin cấp lại mật khẩu
-                                        </span>
-                                      )}
-                                    </div>
+                                        <div className="flex items-start justify-between gap-3">
+                                          <div className="flex items-center gap-3">
+                                            <img
+                                              src={req.portraitPhoto}
+                                              alt={req.studentName}
+                                              onClick={() =>
+                                                setLightboxPhoto({
+                                                  src: req.portraitPhoto,
+                                                  caption: `Ảnh thẻ chân dung SV ${req.studentName}`
+                                                })
+                                              }
+                                              className="w-14 h-16 rounded-xl object-cover border border-emerald-400 cursor-pointer shrink-0 hover:scale-[1.03] transition-transform"
+                                            />
+                                            <div>
+                                              <div className="text-sm font-bold">
+                                                {req.studentName}
+                                              </div>
+                                              <div className="text-xs font-mono font-bold text-emerald-500">
+                                                MÃ SV: {req.studentCode}
+                                              </div>
+                                              <div className="text-[11px] opacity-80">
+                                                Xin vào: <strong>{branchesMap[req.branchId]?.name}</strong>
+                                              </div>
+                                            </div>
+                                          </div>
 
-                                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 shrink-0">
-                                      <span className="hidden sm:inline">
-                                        {isExpanded ? 'Thu gọn' : 'Xem chi tiết'}
-                                      </span>
-                                      {isExpanded ? (
-                                        <ChevronUp className="w-4 h-4 text-slate-700" />
-                                      ) : (
-                                        <ChevronDown className="w-4 h-4 text-slate-700" />
-                                      )}
-                                    </div>
+                                          <motion.button
+                                            whileTap={{ scale: 0.9 }}
+                                            type="button"
+                                            onClick={() => handleStaffRejectOrClearEntryRequest(req.id)}
+                                            className="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-400 text-xs transition-colors cursor-pointer"
+                                            title="Xóa / Đóng yêu cầu"
+                                          >
+                                            <Trash2 className="w-4 h-4" />
+                                          </motion.button>
+                                        </div>
+
+                                        {/* CROSS-BRANCH ACTIVE 2-HOUR PASS WARNING FOR APPROVING STAFF */}
+                                        {req.priorActivePassWarning && (
+                                          <div className="p-3.5 rounded-xl bg-amber-100/95 border border-amber-400 text-amber-950 text-xs space-y-1">
+                                            <div className="font-bold flex items-center gap-1.5 text-amber-900">
+                                              <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0" />
+                                              <span>Cảnh báo: Đã được cấp mã tại cơ sở khác trong 2 tiếng qua</span>
+                                            </div>
+                                            <p className="leading-relaxed">
+                                              Sinh viên này đã được cấp mã số lần đầu tại{' '}
+                                              <strong>{req.priorActivePassWarning.firstBranchName}</strong>{' '}
+                                              (Mã: <span className="font-mono font-bold">{req.priorActivePassWarning.firstCode}</span>)
+                                              lúc <strong>{req.priorActivePassWarning.firstApprovedAt || req.priorActivePassWarning.firstIssuedAtText}</strong> và mã đó
+                                              hiện vẫn đang trong thời hạn 2 tiếng.
+                                            </p>
+                                          </div>
+                                        )}
+
+                                        <AnimatePresence mode="wait" initial={false}>
+                                          {isApproved ? (
+                                            <motion.div
+                                              key="approved-code"
+                                              initial={{ opacity: 0, scale: 0.94 }}
+                                              animate={{ opacity: 1, scale: 1 }}
+                                              exit={{ opacity: 0, scale: 0.94 }}
+                                              transition={QUICK_SPRING}
+                                              className="bg-slate-950 p-4 rounded-xl border border-emerald-500/40 text-center space-y-1.5"
+                                            >
+                                              <div className="text-[10px] font-bold text-emerald-300 tracking-wider">
+                                                MÃ 6 SỐ ĐANG HIỂN THỊ ĐỒNG THỜI TRÊN MÀN HÌNH SINH VIÊN (HIỆU LỰC 2 TIẾNG)
+                                              </div>
+                                              <div className="text-3xl sm:text-4xl font-mono font-extrabold tracking-[0.26em] text-amber-300">
+                                                {req.code}
+                                              </div>
+                                              <div className="text-xs font-mono font-bold text-rose-300 flex items-center justify-center gap-1.5">
+                                                <Timer className="w-3.5 h-3.5 animate-spin" />
+                                                <span>Còn hiệu lực: {formatCountdownMMSS(exp, nowTick)}</span>
+                                              </div>
+                                            </motion.div>
+                                          ) : (
+                                            <motion.button
+                                              key="approve-btn"
+                                              whileTap={{ scale: 0.98 }}
+                                              type="button"
+                                              onClick={() => handleStaffApproveEntryRequest(req.id)}
+                                              className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-xs transition-colors cursor-pointer"
+                                            >
+                                              ✓ Chấp nhận &amp; Phát mã 6 chữ số (Hiệu lực 2 tiếng)
+                                            </motion.button>
+                                          )}
+                                        </AnimatePresence>
+                                      </motion.div>
+                                    );
+                                  })}
+                                </AnimatePresence>
+                              </div>
+                            )}
+                          </motion.div>
+                        )}
+
+                        {/* STAFF SUB-TAB 3: STUDENT ACCOUNT APPROVAL & LOOKUP (ALL HOMIES STAFF & ADMIN) */}
+                        {staffSubTab === 'student_approvals' && (
+                          <motion.div
+                            key="staff-sub-student-approvals"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6"
+                          >
+                            <div className="border-b border-slate-200 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                              <div className="space-y-1">
+                                <h3 className="text-lg sm:text-xl font-bold text-slate-900">
+                                  Quản lý &amp; Duyệt Tài khoản Thẻ sinh viên số
+                                </h3>
+                                <p className="text-xs text-slate-600 leading-relaxed">
+                                  Danh sách tự động sắp xếp theo ngày đăng ký ({scopedStudentAccounts.length} tài khoản
+                                  · Chờ duyệt: <strong>{pendingStudentAccountsCount}</strong>). Bấm vào từng sinh viên để
+                                  xem chi tiết cơ sở ULIS đăng ký, ngày đăng ký và phê duyệt / xóa tài khoản.
+                                </p>
+                              </div>
+
+                              {/* Top-Right Student Code Lookup Bar */}
+                              <div className="relative w-full sm:w-80 shrink-0">
+                                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <input
+                                  type="text"
+                                  value={studentSearchCode}
+                                  onChange={(e) => setStudentSearchCode(e.target.value)}
+                                  placeholder="Nhập mã sinh viên để tra cứu..."
+                                  className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-slate-50 border border-slate-300 text-xs font-mono font-bold text-slate-800 focus:bg-white focus:border-[#165b40] outline-none transition-colors"
+                                />
+                                {studentSearchCode && (
+                                  <button
+                                    type="button"
+                                    onClick={() => setStudentSearchCode('')}
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-slate-400 hover:text-slate-700 cursor-pointer"
+                                  >
+                                    <X className="w-3.5 h-3.5" />
                                   </button>
+                                )}
+                              </div>
+                            </div>
 
-                                  {/* EXPANDED INTERIOR: REGISTERED HOMIES BRANCH, REGISTRATION DATE, PHOTO & ACTIONS */}
-                                  {isExpanded && (
-                                    <div className="px-5 pb-5 pt-3 border-t border-slate-200/80 bg-white space-y-4">
-                                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                                        <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                                          <div className="text-[11px] font-semibold text-slate-500">
-                                            Đăng ký tại cơ sở ULIS:
-                                          </div>
-                                          <div className="font-bold text-[#165b40] mt-0.5">
-                                            {regBranch
-                                              ? regBranch.name
-                                              : stu.registeredBranchName || 'HOMIES Đa năng'}
-                                          </div>
-                                        </div>
+                            {/* NOTIFICATION BANNER FOR PASSWORD RESET REQUESTS FROM STUDENTS */}
+                            <AnimatePresence>
+                              {pendingPasswordResetStudents.length > 0 && (
+                                <motion.div
+                                  key="pw-reset-banner"
+                                  variants={noticeVariants}
+                                  initial="initial"
+                                  animate="animate"
+                                  exit="exit"
+                                  className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-300 space-y-3.5 shadow-xs"
+                                >
+                                  <div className="flex items-center justify-between gap-2">
+                                    <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-amber-950">
+                                      <KeyRound className="w-4 h-4 text-amber-700 shrink-0" />
+                                      <span>
+                                        Yêu cầu xin cấp lại mật khẩu Thẻ Sinh Viên Số (
+                                        {pendingPasswordResetStudents.length})
+                                      </span>
+                                    </div>
+                                  </div>
 
-                                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                          <div className="text-[11px] font-semibold text-slate-500">
-                                            Ngày đăng ký:
+                                  <div className="space-y-3">
+                                    <AnimatePresence mode="popLayout">
+                                      {pendingPasswordResetStudents.map((stu) => (
+                                        <motion.div
+                                          key={`pw_reset_${stu.id}`}
+                                          layout
+                                          initial={{ opacity: 0, y: 8 }}
+                                          animate={{ opacity: 1, y: 0 }}
+                                          exit={{ opacity: 0, scale: 0.96 }}
+                                          transition={SOFT_TWEEN}
+                                          className="p-3.5 sm:p-4 rounded-xl bg-white border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                        >
+                                          <div className="flex items-center gap-3 min-w-0">
+                                            {stu.portraitPhoto && (
+                                              <img
+                                                src={stu.portraitPhoto}
+                                                alt={stu.fullName}
+                                                onClick={() =>
+                                                  setLightboxPhoto({
+                                                    src: stu.portraitPhoto,
+                                                    caption: `Ảnh thẻ chân dung SV ${stu.fullName} (${stu.studentCode})`
+                                                  })
+                                                }
+                                                className="w-12 h-14 rounded-lg object-cover border border-amber-300 cursor-pointer shrink-0 hover:scale-[1.03] transition-transform"
+                                              />
+                                            )}
+                                            <div className="space-y-0.5 text-xs min-w-0">
+                                              <div className="font-bold text-slate-900 text-sm truncate">
+                                                {stu.fullName}
+                                              </div>
+                                              <div className="font-mono font-bold text-[#165b40]">
+                                                MÃ SV: {stu.studentCode} · {stu.email}
+                                              </div>
+                                              <div className="text-[11px] text-slate-500">
+                                                Yêu cầu lúc: {stu.passwordResetRequestedAt || 'Vừa xong'} · Cơ sở:{' '}
+                                                <strong>
+                                                  {branchesMap[stu.registeredBranchId || 'homies_danang']
+                                                    ?.name ||
+                                                    stu.registeredBranchName ||
+                                                    'Homies'}
+                                                </strong>
+                                              </div>
+                                            </div>
                                           </div>
-                                          <div className="font-mono font-bold text-slate-900 mt-0.5">
-                                            {stu.createdAt}
-                                          </div>
-                                        </div>
 
-                                        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                                          <div className="text-[11px] font-semibold text-slate-500">
-                                            Email sinh viên:
+                                          <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                            <motion.button
+                                              whileTap={{ scale: 0.96 }}
+                                              type="button"
+                                              onClick={() =>
+                                                handleStaffApprovePasswordReset(stu.id, 'approve')
+                                              }
+                                              className="px-4 py-2 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                                            >
+                                              ✓ Chấp thuận cấp lại mật khẩu
+                                            </motion.button>
+                                            <motion.button
+                                              whileTap={{ scale: 0.96 }}
+                                              type="button"
+                                              onClick={() =>
+                                                handleStaffApprovePasswordReset(stu.id, 'reject')
+                                              }
+                                              className="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition-colors cursor-pointer"
+                                            >
+                                              Từ chối
+                                            </motion.button>
                                           </div>
-                                          <div className="font-mono font-semibold text-slate-800 mt-0.5 break-all">
-                                            {stu.email}
-                                          </div>
-                                        </div>
-                                      </div>
+                                        </motion.div>
+                                      ))}
+                                    </AnimatePresence>
+                                  </div>
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
 
-                                      {/* Portrait Photo Verification */}
-                                      <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
-                                        <img
-                                          src={stu.portraitPhoto}
-                                          alt="Ảnh thẻ chân dung"
-                                          onClick={() =>
-                                            setLightboxPhoto({
-                                              src: stu.portraitPhoto,
-                                              caption: `Ảnh thẻ chân dung • ${stu.fullName} (${stu.studentCode})`
-                                            })
-                                          }
-                                          className="w-24 h-28 object-cover rounded-xl border border-slate-300 cursor-pointer hover:opacity-90 shrink-0"
-                                        />
-                                        <div className="space-y-1.5 text-xs text-slate-600">
-                                          <div className="font-bold text-slate-800">
-                                            Ảnh thẻ chân dung sinh viên (Bấm vào ảnh để phóng to)
-                                          </div>
-                                          <p className="leading-relaxed">
-                                            Đối chiếu trực tiếp với <strong>Thẻ sinh viên gốc</strong> do sinh
-                                            viên xuất trình tại quầy ra vào Homies trong lần đăng ký đầu tiên.
-                                          </p>
-                                        </div>
-                                      </div>
-
-                                      {/* Action Buttons: Approve Account, Approve Password Reset & Permanent Database Delete */}
-                                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                                        {isPending && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              handleMasterApproveStudentAccount(stu.id, 'approve')
-                                            }
-                                            className="flex-1 py-2.5 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                                          >
-                                            ✓ Phê duyệt &amp; Kích hoạt Thẻ sinh viên số
-                                          </button>
-                                        )}
-                                        {isPendingPwReset && (
-                                          <button
-                                            type="button"
-                                            onClick={() =>
-                                              handleStaffApprovePasswordReset(stu.id, 'approve')
-                                            }
-                                            className="flex-1 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold cursor-pointer"
-                                          >
-                                            ✓ Chấp thuận cấp lại mật khẩu
-                                          </button>
-                                        )}
+                            {scopedStudentAccounts.length === 0 ? (
+                              <div className="p-8 rounded-xl bg-slate-50 border border-slate-200/80 text-center text-xs text-slate-500">
+                                {studentSearchCode.trim()
+                                  ? `Không tìm thấy sinh viên nào có mã sinh viên chứa "${studentSearchCode.trim()}".`
+                                  : 'Chưa có sinh viên nào đăng ký Thẻ sinh viên số.'}
+                              </div>
+                            ) : (
+                              <div className="space-y-3">
+                                <AnimatePresence mode="popLayout">
+                                  {scopedStudentAccounts.map((stu) => {
+                                    const isPending = stu.status === 'pending';
+                                    const isPendingPwReset = stu.passwordResetStatus === 'pending';
+                                    const isExpanded = expandedStudentId === stu.id;
+                                    const regBranch = branchesMap[stu.registeredBranchId || 'homies_danang'];
+                                    return (
+                                      <motion.div
+                                        key={stu.id}
+                                        layout="position"
+                                        initial={{ opacity: 0, y: 8 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, scale: 0.96 }}
+                                        transition={SOFT_TWEEN}
+                                        className={`rounded-2xl border transition-colors overflow-hidden ${
+                                          isPending || isPendingPwReset
+                                            ? 'bg-amber-50/40 border-amber-300'
+                                            : 'bg-slate-50/80 border-slate-200'
+                                        }`}
+                                      >
+                                        {/* COMPACT EXTERIOR: ONLY NAME & STUDENT CODE */}
                                         <button
                                           type="button"
                                           onClick={() =>
-                                            handleMasterApproveStudentAccount(stu.id, 'delete')
+                                            setExpandedStudentId((prev) => (prev === stu.id ? null : stu.id))
                                           }
-                                          className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold cursor-pointer"
+                                          className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-slate-100/70 transition-colors cursor-pointer"
                                         >
-                                          <Trash2 className="w-3.5 h-3.5" />
-                                          <span>Xóa tài khoản khỏi CSDL</span>
+                                          <div className="flex flex-wrap items-center gap-3 min-w-0">
+                                            <span className="text-base font-bold text-slate-900">
+                                              {stu.fullName}
+                                            </span>
+                                            <span className="px-2.5 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-mono font-bold text-[#165b40]">
+                                              MÃ SV: {stu.studentCode}
+                                            </span>
+                                            <span
+                                              className={`text-[11px] font-bold px-2 py-0.5 rounded ${
+                                                isPending
+                                                  ? 'bg-amber-200 text-amber-950'
+                                                  : 'bg-emerald-100 text-emerald-900'
+                                              }`}
+                                            >
+                                              {isPending ? 'Chờ duyệt' : 'Đã kích hoạt'}
+                                            </span>
+                                            {isPendingPwReset && (
+                                              <span className="text-[11px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white">
+                                                Xin cấp lại mật khẩu
+                                              </span>
+                                            )}
+                                          </div>
+
+                                          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 shrink-0">
+                                            <span className="hidden sm:inline">
+                                              {isExpanded ? 'Thu gọn' : 'Xem chi tiết'}
+                                            </span>
+                                            <motion.span
+                                              animate={{ rotate: isExpanded ? 180 : 0 }}
+                                              transition={QUICK_SPRING}
+                                              className="inline-flex"
+                                            >
+                                              <ChevronDown className="w-4 h-4 text-slate-700" />
+                                            </motion.span>
+                                          </div>
                                         </button>
-                                      </div>
-                                    </div>
-                                  )}
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
 
-                    {/* STAFF SUB-TAB 4: 5-STAR REVIEW MODERATION */}
-                    {staffSubTab === 'moderation' && (
-                      <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5">
-                        <h3 className="text-lg font-bold text-slate-900">
-                          Kiểm duyệt Đánh giá 5 sao kèm ảnh thực tế ({scopedModerationReviews.length})
-                        </h3>
-                        {scopedModerationReviews.length === 0 ? (
-                          <div className="p-8 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
-                            Chưa có đánh giá nào cho khu vực này.
-                          </div>
-                        ) : (
-                          <div className="space-y-3">
-                            {scopedModerationReviews.map((rev) => (
-                              <div
-                                key={rev.id}
-                                className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                              >
-                                <div className="space-y-1.5">
-                                  <div className="flex items-center gap-2">
-                                    <span className="text-xs font-bold text-slate-900">
-                                      {rev.author}
-                                    </span>
-                                    <span className="text-xs font-semibold text-emerald-800">
-                                      ({branchesMap[rev.branchId]?.name})
-                                    </span>
-                                    <StarRatingDisplay rating={rev.rating} size="w-3.5 h-3.5" />
-                                    <span className="text-[11px] font-mono text-slate-500">
-                                      {rev.status === 'pending' ? '· Chờ duyệt' : '· Đã công khai'}
-                                    </span>
-                                  </div>
-                                  <p className="text-xs text-slate-700">{rev.content}</p>
-                                  {rev.photo && (
-                                    <img
-                                      src={rev.photo}
-                                      alt="Review"
-                                      onClick={() =>
-                                        setLightboxPhoto({
-                                          src: rev.photo,
-                                          caption: `Ảnh đánh giá • ${rev.author}`
-                                        })
-                                      }
-                                      className="h-24 rounded-lg object-cover border border-slate-300 cursor-pointer"
-                                    />
-                                  )}
-                                </div>
+                                        {/* EXPANDED INTERIOR: REGISTERED HOMIES BRANCH, REGISTRATION DATE, PHOTO & ACTIONS */}
+                                        <AnimatePresence initial={false}>
+                                          {isExpanded && (
+                                            <motion.div
+                                              key={`stu-detail-${stu.id}`}
+                                              variants={accordionVariants}
+                                              initial="initial"
+                                              animate="animate"
+                                              exit="exit"
+                                              className="overflow-hidden border-t border-slate-200/80 bg-white"
+                                            >
+                                              <div className="px-5 pb-5 pt-3 space-y-4">
+                                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                                                  <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                                                    <div className="text-[11px] font-semibold text-slate-500">
+                                                      Đăng ký tại cơ sở ULIS:
+                                                    </div>
+                                                    <div className="font-bold text-[#165b40] mt-0.5">
+                                                      {regBranch
+                                                        ? regBranch.name
+                                                        : stu.registeredBranchName || 'HOMIES Đa năng'}
+                                                    </div>
+                                                  </div>
 
-                                <div className="flex items-center gap-2 shrink-0">
-                                  {rev.status === 'pending' && (
-                                    <button
-                                      type="button"
-                                      onClick={() => handleModerateReview(rev.id, 'approve')}
-                                      className="px-3.5 py-2 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                                    >
-                                      ✓ Duyệt hiển thị
-                                    </button>
-                                  )}
-                                  <button
-                                    type="button"
-                                    onClick={() => handleModerateReview(rev.id, 'delete')}
-                                    className="px-3 py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold cursor-pointer"
-                                  >
-                                    Xóa
-                                  </button>
-                                </div>
+                                                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                                    <div className="text-[11px] font-semibold text-slate-500">
+                                                      Ngày đăng ký:
+                                                    </div>
+                                                    <div className="font-mono font-bold text-slate-900 mt-0.5">
+                                                      {stu.createdAt}
+                                                    </div>
+                                                  </div>
+
+                                                  <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                                                    <div className="text-[11px] font-semibold text-slate-500">
+                                                      Email sinh viên:
+                                                    </div>
+                                                    <div className="font-mono font-semibold text-slate-800 mt-0.5 break-all">
+                                                      {stu.email}
+                                                    </div>
+                                                  </div>
+                                                </div>
+
+                                                {/* Portrait Photo Verification */}
+                                                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
+                                                  <img
+                                                    src={stu.portraitPhoto}
+                                                    alt="Ảnh thẻ chân dung"
+                                                    onClick={() =>
+                                                      setLightboxPhoto({
+                                                        src: stu.portraitPhoto,
+                                                        caption: `Ảnh thẻ chân dung • ${stu.fullName} (${stu.studentCode})`
+                                                      })
+                                                    }
+                                                    className="w-24 h-28 object-cover rounded-xl border border-slate-300 cursor-pointer hover:scale-[1.03] transition-transform shrink-0"
+                                                  />
+                                                  <div className="space-y-1.5 text-xs text-slate-600">
+                                                    <div className="font-bold text-slate-800">
+                                                      Ảnh thẻ chân dung sinh viên (Bấm vào ảnh để phóng to)
+                                                    </div>
+                                                    <p className="leading-relaxed">
+                                                      Đối chiếu trực tiếp với <strong>Thẻ sinh viên gốc</strong> do sinh
+                                                      viên xuất trình tại quầy ra vào Homies trong lần đăng ký đầu tiên.
+                                                    </p>
+                                                  </div>
+                                                </div>
+
+                                                {/* Action Buttons: Approve Account, Approve Password Reset & Permanent Database Delete */}
+                                                <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                                                  {isPending && (
+                                                    <motion.button
+                                                      whileTap={{ scale: 0.98 }}
+                                                      type="button"
+                                                      onClick={() =>
+                                                        handleMasterApproveStudentAccount(stu.id, 'approve')
+                                                      }
+                                                      className="flex-1 py-2.5 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                                                    >
+                                                      ✓ Phê duyệt &amp; Kích hoạt Thẻ sinh viên số
+                                                    </motion.button>
+                                                  )}
+                                                  {isPendingPwReset && (
+                                                    <motion.button
+                                                      whileTap={{ scale: 0.98 }}
+                                                      type="button"
+                                                      onClick={() =>
+                                                        handleStaffApprovePasswordReset(stu.id, 'approve')
+                                                      }
+                                                      className="flex-1 py-2.5 px-4 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                                                    >
+                                                      ✓ Chấp thuận cấp lại mật khẩu
+                                                    </motion.button>
+                                                  )}
+                                                  <motion.button
+                                                    whileTap={{ scale: 0.96 }}
+                                                    type="button"
+                                                    onClick={() =>
+                                                      handleMasterApproveStudentAccount(stu.id, 'delete')
+                                                    }
+                                                    className="inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition-colors cursor-pointer"
+                                                  >
+                                                    <Trash2 className="w-3.5 h-3.5" />
+                                                    <span>Xóa tài khoản khỏi CSDL</span>
+                                                  </motion.button>
+                                                </div>
+                                              </div>
+                                            </motion.div>
+                                          )}
+                                        </AnimatePresence>
+                                      </motion.div>
+                                    );
+                                  })}
+                                </AnimatePresence>
                               </div>
-                            ))}
-                          </div>
+                            )}
+                          </motion.div>
                         )}
-                      </div>
-                    )}
 
-                    {/* STAFF SUB-TAB 5: GÓP Ý HOMIES WORKFLOW (CHỜ DUYỆT -> ĐƯỢC GHI NHẬN -> ĐÃ THỰC HIỆN) */}
-                    {staffSubTab === 'suggestions' && (
-                      <div className="space-y-6">
-                        {/* SECTION 1: GÓP Ý MỚI CHỜ DUYỆT */}
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
-                          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 className="text-lg font-bold text-slate-900">
-                              Góp ý Homies chờ duyệt (
-                              {
-                                scopedSuggestions.filter(
-                                  (s) => !s.status || s.status === 'unread' || s.status === 'pending'
-                                ).length
-                              }
-                              )
-                            </h3>
-                          </div>
-
-                          {scopedSuggestions.filter(
-                            (s) => !s.status || s.status === 'unread' || s.status === 'pending'
-                          ).length === 0 ? (
-                            <div className="p-6 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
-                              Hiện không có góp ý mới nào đang chờ duyệt.
-                            </div>
-                          ) : (
-                            <div className="space-y-3">
-                              {scopedSuggestions
-                                .filter(
-                                  (s) => !s.status || s.status === 'unread' || s.status === 'pending'
-                                )
-                                .map((sug) => (
-                                  <div
-                                    key={sug.id}
-                                    className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                                  >
-                                    <div className="space-y-1.5">
-                                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                                        <span className="font-bold text-slate-900">{sug.sender}</span>
-                                        <span>·</span>
-                                        <span className="font-semibold text-emerald-800">
-                                          {branchesMap[sug.branchId]?.name}
-                                        </span>
-                                        <span>·</span>
-                                        <span className="text-slate-600">{sug.category}</span>
-                                        <span className="text-[11px] font-mono text-slate-400">
-                                          ({sug.createdAt})
-                                        </span>
-                                      </div>
-                                      <p className="text-xs text-slate-800">{sug.content}</p>
-                                      {sug.photo && (
-                                        <img
-                                          src={sug.photo}
-                                          alt="Ảnh góp ý"
-                                          onClick={() =>
-                                            setLightboxPhoto({
-                                              src: sug.photo,
-                                              caption: `Ảnh góp ý • ${branchesMap[sug.branchId]?.name}`
-                                            })
-                                          }
-                                          className="h-24 rounded-lg object-cover border border-slate-300 cursor-pointer mt-1"
-                                        />
-                                      )}
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleApproveSuggestionToAcknowledged(sug.id)}
-                                        className="px-3.5 py-2 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                                      >
-                                        ✓ Phê duyệt
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteSuggestion(sug.id)}
-                                        className="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer"
-                                        title="Xóa góp ý"
-                                      >
-                                        <Trash2 className="w-4 h-4" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* SECTION 2: GÓP Ý ĐƯỢC GHI NHẬN */}
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
-                          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 className="text-lg font-bold text-[#165b40]">
-                              Góp ý được ghi nhận (
-                              {
-                                scopedSuggestions.filter(
-                                  (s) => s.status === 'acknowledged' || s.status === 'resolved'
-                                ).length
-                              }
-                              )
-                            </h3>
-                          </div>
-
-                          {scopedSuggestions.filter(
-                            (s) => s.status === 'acknowledged' || s.status === 'resolved'
-                          ).length === 0 ? (
-                            <div className="p-6 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
-                              Chưa có góp ý nào trong danh sách được ghi nhận.
-                            </div>
-                          ) : (
-                            <div className="space-y-3">
-                              {scopedSuggestions
-                                .filter((s) => s.status === 'acknowledged' || s.status === 'resolved')
-                                .map((sug) => (
-                                  <div
-                                    key={sug.id}
-                                    className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                                  >
-                                    <div className="space-y-1.5">
-                                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                                        <span className="font-bold text-slate-900">{sug.sender}</span>
-                                        <span>·</span>
-                                        <span className="font-semibold text-emerald-800">
-                                          {branchesMap[sug.branchId]?.name}
-                                        </span>
-                                        <span>·</span>
-                                        <span className="text-slate-600">{sug.category}</span>
-                                      </div>
-                                      <p className="text-xs text-slate-800">{sug.content}</p>
-                                      {sug.photo && (
-                                        <img
-                                          src={sug.photo}
-                                          alt="Ảnh góp ý"
-                                          onClick={() =>
-                                            setLightboxPhoto({
-                                              src: sug.photo,
-                                              caption: `Ảnh góp ý • ${branchesMap[sug.branchId]?.name}`
-                                            })
-                                          }
-                                          className="h-24 rounded-lg object-cover border border-slate-300 cursor-pointer mt-1"
-                                        />
-                                      )}
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleMarkSuggestionCompleted(sug.id)}
-                                        className="px-3 py-1.5 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                                      >
-                                        ✓ Đã thực hiện
-                                      </button>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteSuggestion(sug.id)}
-                                        className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer"
-                                        title="Xóa góp ý"
-                                      >
-                                        <Trash2 className="w-4 h-4" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* SECTION 3: ĐÃ THỰC HIỆN */}
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
-                          <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-                            <h3 className="text-lg font-bold text-slate-800">
-                              Đã thực hiện (
-                              {scopedSuggestions.filter((s) => s.status === 'completed').length})
-                            </h3>
-                          </div>
-
-                          {scopedSuggestions.filter((s) => s.status === 'completed').length === 0 ? (
-                            <div className="p-6 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
-                              Chưa có góp ý nào trong mục Đã thực hiện.
-                            </div>
-                          ) : (
-                            <div className="space-y-3">
-                              {scopedSuggestions
-                                .filter((s) => s.status === 'completed')
-                                .map((sug) => (
-                                  <div
-                                    key={sug.id}
-                                    className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                                  >
-                                    <div className="space-y-1">
-                                      <div className="flex flex-wrap items-center gap-2 text-xs">
-                                        <span className="font-bold text-slate-900">{sug.sender}</span>
-                                        <span>·</span>
-                                        <span className="font-semibold text-emerald-800">
-                                          {branchesMap[sug.branchId]?.name}
-                                        </span>
-                                        <span>·</span>
-                                        <span className="text-slate-600">{sug.category}</span>
-                                        <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">
-                                          Đã thực hiện ✓
-                                        </span>
-                                      </div>
-                                      <p className="text-xs text-slate-700">{sug.content}</p>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0">
-                                      <button
-                                        type="button"
-                                        onClick={() => handleDeleteSuggestion(sug.id)}
-                                        className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 cursor-pointer"
-                                        title="Xóa góp ý"
-                                      >
-                                        <Trash2 className="w-4 h-4" />
-                                      </button>
-                                    </div>
-                                  </div>
-                                ))}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                    )}
-
-                    {/* STAFF SUB-TAB 6: CONTACT INFO MANAGEMENT */}
-                    {staffSubTab === 'branding_contact' && (
-                      <form
-                        onSubmit={handleSaveStaffContactInfo}
-                        className="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
-                      >
-                        <h3 className="text-lg font-bold text-slate-900">
-                          Cập nhật Thông tin Liên hệ ({currentAccount.displayName})
-                        </h3>
-                        {contactSaveNotice && (
-                          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">
-                            {contactSaveNotice}
-                          </div>
-                        )}
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Tên đầu mối liên hệ
-                          </label>
-                          <input
-                            type="text"
-                            value={contactFormName}
-                            onChange={(e) => setContactFormName(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Số điện thoại
-                          </label>
-                          <input
-                            type="text"
-                            value={contactFormPhone}
-                            onChange={(e) => setContactFormPhone(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">Email</label>
-                          <input
-                            type="email"
-                            value={contactFormEmail}
-                            onChange={(e) => setContactFormEmail(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Ghi chú ca trực / Hỗ trợ
-                          </label>
-                          <input
-                            type="text"
-                            value={contactFormNote}
-                            onChange={(e) => setContactFormNote(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <button
-                          type="submit"
-                          className="px-5 py-2.5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer"
-                        >
-                          Lưu thông tin liên hệ
-                        </button>
-                      </form>
-                    )}
-
-                    {/* STAFF SUB-TAB 7: SELF-SERVICE PASSWORD CHANGE */}
-                    {staffSubTab === 'account' && (
-                      <form
-                        onSubmit={handleSaveSelfAccount}
-                        className="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
-                      >
-                        <h3 className="text-lg font-bold text-slate-900">
-                          Đổi mật khẩu &amp; Bảo mật tài khoản cá nhân
-                        </h3>
-                        {accFeedback && (
-                          <div
-                            className={`p-3 rounded-xl text-xs font-semibold border ${
-                              accFeedback.type === 'error'
-                                ? 'bg-rose-50 text-rose-800 border-rose-200'
-                                : 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            }`}
+                        {/* STAFF SUB-TAB 4: 5-STAR REVIEW MODERATION */}
+                        {staffSubTab === 'moderation' && (
+                          <motion.div
+                            key="staff-sub-moderation"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5"
                           >
-                            {accFeedback.text}
-                          </div>
+                            <h3 className="text-lg font-bold text-slate-900">
+                              Kiểm duyệt Đánh giá 5 sao kèm ảnh thực tế ({scopedModerationReviews.length})
+                            </h3>
+                            {scopedModerationReviews.length === 0 ? (
+                              <div className="p-8 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
+                                Chưa có đánh giá nào cho khu vực này.
+                              </div>
+                            ) : (
+                              <div className="space-y-3">
+                                <AnimatePresence mode="popLayout">
+                                  {scopedModerationReviews.map((rev) => (
+                                    <motion.div
+                                      key={rev.id}
+                                      layout
+                                      initial={{ opacity: 0, y: 8 }}
+                                      animate={{ opacity: 1, y: 0 }}
+                                      exit={{ opacity: 0, scale: 0.96 }}
+                                      transition={SOFT_TWEEN}
+                                      className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    >
+                                      <div className="space-y-1.5">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                          <span className="text-xs font-bold text-slate-900">
+                                            {rev.author}
+                                          </span>
+                                          <span className="text-xs font-semibold text-emerald-800">
+                                            ({branchesMap[rev.branchId]?.name})
+                                          </span>
+                                          <StarRatingDisplay rating={rev.rating} size="w-3.5 h-3.5" />
+                                          <span className="text-[11px] font-mono text-slate-500">
+                                            {rev.status === 'pending' ? '· Chờ duyệt' : '· Đã công khai'}
+                                          </span>
+                                        </div>
+                                        <p className="text-xs text-slate-700">{rev.content}</p>
+                                        {rev.photo && (
+                                          <img
+                                            src={rev.photo}
+                                            alt="Review"
+                                            onClick={() =>
+                                              setLightboxPhoto({
+                                                src: rev.photo,
+                                                caption: `Ảnh đánh giá • ${rev.author}`
+                                              })
+                                            }
+                                            className="h-24 rounded-lg object-cover border border-slate-300 cursor-pointer hover:scale-[1.03] transition-transform"
+                                          />
+                                        )}
+                                      </div>
+
+                                      <div className="flex items-center gap-2 shrink-0">
+                                        {rev.status === 'pending' && (
+                                          <motion.button
+                                            whileTap={{ scale: 0.96 }}
+                                            type="button"
+                                            onClick={() => handleModerateReview(rev.id, 'approve')}
+                                            className="px-3.5 py-2 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                                          >
+                                            ✓ Duyệt hiển thị
+                                          </motion.button>
+                                        )}
+                                        <motion.button
+                                          whileTap={{ scale: 0.96 }}
+                                          type="button"
+                                          onClick={() => handleModerateReview(rev.id, 'delete')}
+                                          className="px-3 py-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition-colors cursor-pointer"
+                                        >
+                                          Xóa
+                                        </motion.button>
+                                      </div>
+                                    </motion.div>
+                                  ))}
+                                </AnimatePresence>
+                              </div>
+                            )}
+                          </motion.div>
                         )}
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Mật khẩu hiện tại (Bắt buộc để xác thực){' '}
-                            <span className="text-rose-600">*</span>
-                          </label>
-                          <input
-                            type="password"
-                            required
-                            value={accCurrentPassword}
-                            onChange={(e) => setAccCurrentPassword(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Tên đăng nhập
-                          </label>
-                          <input
-                            type="text"
-                            value={accNewUsername}
-                            onChange={(e) => setAccNewUsername(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono"
-                          />
-                        </div>
-                        <div className="space-y-1.5">
-                          <label className="block text-xs font-bold text-slate-700">
-                            Tên hiển thị
-                          </label>
-                          <input
-                            type="text"
-                            value={accNewDisplayName}
-                            onChange={(e) => setAccNewDisplayName(e.target.value)}
-                            className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                          />
-                        </div>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                          <div className="space-y-1.5">
-                            <label className="block text-xs font-bold text-slate-700">
-                              Mật khẩu mới (Nếu muốn đổi)
-                            </label>
-                            <input
-                              type="password"
-                              value={accNewPassword}
-                              onChange={(e) => setAccNewPassword(e.target.value)}
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                            />
-                          </div>
-                          <div className="space-y-1.5">
-                            <label className="block text-xs font-bold text-slate-700">
-                              Xác nhận mật khẩu mới
-                            </label>
-                            <input
-                              type="password"
-                              value={accConfirmPassword}
-                              onChange={(e) => setAccConfirmPassword(e.target.value)}
-                              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs"
-                            />
-                          </div>
-                        </div>
-                        <button
-                          type="submit"
-                          className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
-                        >
-                          Lưu bảo mật tài khoản
-                        </button>
-                      </form>
-                    )}
+
+                        {/* STAFF SUB-TAB 5: GÓP Ý HOMIES WORKFLOW (CHỜ DUYỆT -> ĐƯỢC GHI NHẬN -> ĐÃ THỰC HIỆN) */}
+                        {staffSubTab === 'suggestions' && (
+                          <motion.div
+                            key="staff-sub-suggestions"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            className="space-y-6"
+                          >
+                            {/* SECTION 1: GÓP Ý MỚI CHỜ DUYỆT */}
+                            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+                              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 className="text-lg font-bold text-slate-900">
+                                  Góp ý Homies chờ duyệt (
+                                  {
+                                    scopedSuggestions.filter(
+                                      (s) => !s.status || s.status === 'unread' || s.status === 'pending'
+                                    ).length
+                                  }
+                                  )
+                                </h3>
+                              </div>
+
+                              {scopedSuggestions.filter(
+                                (s) => !s.status || s.status === 'unread' || s.status === 'pending'
+                              ).length === 0 ? (
+                                <div className="p-6 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
+                                  Hiện không có góp ý mới nào đang chờ duyệt.
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  <AnimatePresence mode="popLayout">
+                                    {scopedSuggestions
+                                      .filter(
+                                        (s) => !s.status || s.status === 'unread' || s.status === 'pending'
+                                      )
+                                      .map((sug) => (
+                                        <motion.div
+                                          key={sug.id}
+                                          layout
+                                          initial={{ opacity: 0, y: 8 }}
+                                          animate={{ opacity: 1, y: 0 }}
+                                          exit={{ opacity: 0, scale: 0.96 }}
+                                          transition={SOFT_TWEEN}
+                                          className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                        >
+                                          <div className="space-y-1.5">
+                                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                                              <span className="font-bold text-slate-900">{sug.sender}</span>
+                                              <span>·</span>
+                                              <span className="font-semibold text-emerald-800">
+                                                {branchesMap[sug.branchId]?.name}
+                                              </span>
+                                              <span>·</span>
+                                              <span className="text-slate-600">{sug.category}</span>
+                                              <span className="text-[11px] font-mono text-slate-400">
+                                                ({sug.createdAt})
+                                              </span>
+                                            </div>
+                                            <p className="text-xs text-slate-800">{sug.content}</p>
+                                            {sug.photo && (
+                                              <img
+                                                src={sug.photo}
+                                                alt="Ảnh góp ý"
+                                                onClick={() =>
+                                                  setLightboxPhoto({
+                                                    src: sug.photo,
+                                                    caption: `Ảnh góp ý • ${branchesMap[sug.branchId]?.name}`
+                                                  })
+                                                }
+                                                className="h-24 rounded-lg object-cover border border-slate-300 cursor-pointer mt-1 hover:scale-[1.03] transition-transform"
+                                              />
+                                            )}
+                                          </div>
+
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <motion.button
+                                              whileTap={{ scale: 0.96 }}
+                                              type="button"
+                                              onClick={() => handleApproveSuggestionToAcknowledged(sug.id)}
+                                              className="px-3.5 py-2 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                                            >
+                                              ✓ Phê duyệt
+                                            </motion.button>
+                                            <motion.button
+                                              whileTap={{ scale: 0.92 }}
+                                              type="button"
+                                              onClick={() => handleDeleteSuggestion(sug.id)}
+                                              className="p-2 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 transition-colors cursor-pointer"
+                                              title="Xóa góp ý"
+                                            >
+                                              <Trash2 className="w-4 h-4" />
+                                            </motion.button>
+                                          </div>
+                                        </motion.div>
+                                      ))}
+                                  </AnimatePresence>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* SECTION 2: GÓP Ý ĐƯỢC GHI NHẬN */}
+                            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+                              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 className="text-lg font-bold text-[#165b40]">
+                                  Góp ý được ghi nhận (
+                                  {
+                                    scopedSuggestions.filter(
+                                      (s) => s.status === 'acknowledged' || s.status === 'resolved'
+                                    ).length
+                                  }
+                                  )
+                                </h3>
+                              </div>
+
+                              {scopedSuggestions.filter(
+                                (s) => s.status === 'acknowledged' || s.status === 'resolved'
+                              ).length === 0 ? (
+                                <div className="p-6 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
+                                  Chưa có góp ý nào trong danh sách được ghi nhận.
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  <AnimatePresence mode="popLayout">
+                                    {scopedSuggestions
+                                      .filter((s) => s.status === 'acknowledged' || s.status === 'resolved')
+                                      .map((sug) => (
+                                        <motion.div
+                                          key={sug.id}
+                                          layout
+                                          initial={{ opacity: 0, y: 8 }}
+                                          animate={{ opacity: 1, y: 0 }}
+                                          exit={{ opacity: 0, scale: 0.96 }}
+                                          transition={SOFT_TWEEN}
+                                          className="p-4 rounded-xl bg-emerald-50/40 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                        >
+                                          <div className="space-y-1.5">
+                                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                                              <span className="font-bold text-slate-900">{sug.sender}</span>
+                                              <span>·</span>
+                                              <span className="font-semibold text-emerald-800">
+                                                {branchesMap[sug.branchId]?.name}
+                                              </span>
+                                              <span>·</span>
+                                              <span className="text-slate-600">{sug.category}</span>
+                                            </div>
+                                            <p className="text-xs text-slate-800">{sug.content}</p>
+                                            {sug.photo && (
+                                              <img
+                                                src={sug.photo}
+                                                alt="Ảnh góp ý"
+                                                onClick={() =>
+                                                  setLightboxPhoto({
+                                                    src: sug.photo,
+                                                    caption: `Ảnh góp ý • ${branchesMap[sug.branchId]?.name}`
+                                                  })
+                                                }
+                                                className="h-24 rounded-lg object-cover border border-slate-300 cursor-pointer mt-1 hover:scale-[1.03] transition-transform"
+                                              />
+                                            )}
+                                          </div>
+
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <motion.button
+                                              whileTap={{ scale: 0.96 }}
+                                              type="button"
+                                              onClick={() => handleMarkSuggestionCompleted(sug.id)}
+                                              className="px-3 py-1.5 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold transition-colors cursor-pointer"
+                                            >
+                                              ✓ Đã thực hiện
+                                            </motion.button>
+                                            <motion.button
+                                              whileTap={{ scale: 0.92 }}
+                                              type="button"
+                                              onClick={() => handleDeleteSuggestion(sug.id)}
+                                              className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 transition-colors cursor-pointer"
+                                              title="Xóa góp ý"
+                                            >
+                                              <Trash2 className="w-4 h-4" />
+                                            </motion.button>
+                                          </div>
+                                        </motion.div>
+                                      ))}
+                                  </AnimatePresence>
+                                </div>
+                              )}
+                            </div>
+
+                            {/* SECTION 3: ĐÃ THỰC HIỆN */}
+                            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
+                              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                                <h3 className="text-lg font-bold text-slate-800">
+                                  Đã thực hiện (
+                                  {scopedSuggestions.filter((s) => s.status === 'completed').length})
+                                </h3>
+                              </div>
+
+                              {scopedSuggestions.filter((s) => s.status === 'completed').length === 0 ? (
+                                <div className="p-6 rounded-xl bg-slate-50 text-center text-xs text-slate-500">
+                                  Chưa có góp ý nào trong mục Đã thực hiện.
+                                </div>
+                              ) : (
+                                <div className="space-y-3">
+                                  <AnimatePresence mode="popLayout">
+                                    {scopedSuggestions
+                                      .filter((s) => s.status === 'completed')
+                                      .map((sug) => (
+                                        <motion.div
+                                          key={sug.id}
+                                          layout
+                                          initial={{ opacity: 0, y: 8 }}
+                                          animate={{ opacity: 1, y: 0 }}
+                                          exit={{ opacity: 0, scale: 0.96 }}
+                                          transition={SOFT_TWEEN}
+                                          className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                        >
+                                          <div className="space-y-1">
+                                            <div className="flex flex-wrap items-center gap-2 text-xs">
+                                              <span className="font-bold text-slate-900">{sug.sender}</span>
+                                              <span>·</span>
+                                              <span className="font-semibold text-emerald-800">
+                                                {branchesMap[sug.branchId]?.name}
+                                              </span>
+                                              <span>·</span>
+                                              <span className="text-slate-600">{sug.category}</span>
+                                              <span className="px-2 py-0.5 rounded bg-emerald-100 text-emerald-900 text-[11px] font-bold">
+                                                Đã thực hiện ✓
+                                              </span>
+                                            </div>
+                                            <p className="text-xs text-slate-700">{sug.content}</p>
+                                          </div>
+
+                                          <div className="flex items-center gap-2 shrink-0">
+                                            <motion.button
+                                              whileTap={{ scale: 0.92 }}
+                                              type="button"
+                                              onClick={() => handleDeleteSuggestion(sug.id)}
+                                              className="p-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 transition-colors cursor-pointer"
+                                              title="Xóa góp ý"
+                                            >
+                                              <Trash2 className="w-4 h-4" />
+                                            </motion.button>
+                                          </div>
+                                        </motion.div>
+                                      ))}
+                                  </AnimatePresence>
+                                </div>
+                              )}
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {/* STAFF SUB-TAB 6: CONTACT INFO MANAGEMENT */}
+                        {staffSubTab === 'branding_contact' && (
+                          <motion.form
+                            key="staff-sub-contact"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            onSubmit={handleSaveStaffContactInfo}
+                            className="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
+                          >
+                            <h3 className="text-lg font-bold text-slate-900">
+                              Cập nhật Thông tin Liên hệ ({currentAccount.displayName})
+                            </h3>
+                            <AnimatePresence>
+                              {contactSaveNotice && (
+                                <motion.div
+                                  key="contact-save-notice"
+                                  variants={noticeVariants}
+                                  initial="initial"
+                                  animate="animate"
+                                  exit="exit"
+                                  className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800"
+                                >
+                                  {contactSaveNotice}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">
+                                Tên đầu mối liên hệ
+                              </label>
+                              <input
+                                type="text"
+                                value={contactFormName}
+                                onChange={(e) => setContactFormName(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">
+                                Số điện thoại
+                              </label>
+                              <input
+                                type="text"
+                                value={contactFormPhone}
+                                onChange={(e) => setContactFormPhone(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">Email</label>
+                              <input
+                                type="email"
+                                value={contactFormEmail}
+                                onChange={(e) => setContactFormEmail(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">
+                                Ghi chú ca trực / Hỗ trợ
+                              </label>
+                              <input
+                                type="text"
+                                value={contactFormNote}
+                                onChange={(e) => setContactFormNote(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <motion.button
+                              whileTap={{ scale: 0.97 }}
+                              type="submit"
+                              className="px-5 py-2.5 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                            >
+                              Lưu thông tin liên hệ
+                            </motion.button>
+                          </motion.form>
+                        )}
+
+                        {/* STAFF SUB-TAB 7: SELF-SERVICE PASSWORD CHANGE */}
+                        {staffSubTab === 'account' && (
+                          <motion.form
+                            key="staff-sub-account"
+                            variants={subTabVariants}
+                            initial="initial"
+                            animate="animate"
+                            exit="exit"
+                            onSubmit={handleSaveSelfAccount}
+                            className="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
+                          >
+                            <h3 className="text-lg font-bold text-slate-900">
+                              Đổi mật khẩu &amp; Bảo mật tài khoản cá nhân
+                            </h3>
+                            <AnimatePresence>
+                              {accFeedback && (
+                                <motion.div
+                                  key="staff-acc-feedback"
+                                  variants={noticeVariants}
+                                  initial="initial"
+                                  animate="animate"
+                                  exit="exit"
+                                  className={`p-3 rounded-xl text-xs font-semibold border ${
+                                    accFeedback.type === 'error'
+                                      ? 'bg-rose-50 text-rose-800 border-rose-200'
+                                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                  }`}
+                                >
+                                  {accFeedback.text}
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">
+                                Mật khẩu hiện tại (Bắt buộc để xác thực){' '}
+                                <span className="text-rose-600">*</span>
+                              </label>
+                              <input
+                                type="password"
+                                required
+                                value={accCurrentPassword}
+                                onChange={(e) => setAccCurrentPassword(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">
+                                Tên đăng nhập
+                              </label>
+                              <input
+                                type="text"
+                                value={accNewUsername}
+                                onChange={(e) => setAccNewUsername(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-mono bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <div className="space-y-1.5">
+                              <label className="block text-xs font-bold text-slate-700">
+                                Tên hiển thị
+                              </label>
+                              <input
+                                type="text"
+                                value={accNewDisplayName}
+                                onChange={(e) => setAccNewDisplayName(e.target.value)}
+                                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                              />
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-bold text-slate-700">
+                                  Mật khẩu mới (Nếu muốn đổi)
+                                </label>
+                                <input
+                                  type="password"
+                                  value={accNewPassword}
+                                  onChange={(e) => setAccNewPassword(e.target.value)}
+                                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                                />
+                              </div>
+                              <div className="space-y-1.5">
+                                <label className="block text-xs font-bold text-slate-700">
+                                  Xác nhận mật khẩu mới
+                                </label>
+                                <input
+                                  type="password"
+                                  value={accConfirmPassword}
+                                  onChange={(e) => setAccConfirmPassword(e.target.value)}
+                                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs bg-slate-50/70 focus:bg-white transition-colors"
+                                />
+                              </div>
+                            </div>
+                            <motion.button
+                              whileTap={{ scale: 0.97 }}
+                              type="submit"
+                              className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-xs transition-colors cursor-pointer"
+                            >
+                              Lưu bảo mật tài khoản
+                            </motion.button>
+                          </motion.form>
+                        )}
+                      </AnimatePresence>
+                    </div>
                   </div>
-                </div>
-              </div>
-            )}
-          </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </motion.div>
         )}
+        </AnimatePresence>
       </main>
 
       {/* ====================================================================
-          FOOTER WITH OFFICIAL USEATIFY LOGO & SLOGAN
+          FOOTER
       ==================================================================== */}
-      <footer className="bg-[#fbf6f0] border-t border-[#e8dfd1] mt-12 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="bg-white border-t border-zinc-200 mt-14 py-7">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <UseatifyBrandLogo className="h-10 w-auto" />
-            <div className="text-xs text-slate-600">
-              <div className="font-heading italic font-semibold text-slate-800">
-                {siteConfig.slogan}
-              </div>
-              <div>Hệ thống không gian học tập Homies – Trường Đại học Ngoại ngữ, ĐHQGHN (ULIS)</div>
+            <UseatifyBrandLogo className="h-8 w-auto" />
+            <div className="text-xs text-zinc-500">
+              <div className="italic font-medium text-zinc-700">{siteConfig.slogan}</div>
+              <div>Không gian tự học Homies · Trường ĐH Ngoại ngữ – ĐHQGHN</div>
             </div>
           </div>
-          <div className="text-xs text-slate-500">
-            © {new Date().getFullYear()} USEATIFY – ULIS Homies &amp; Student Pass
+          <div className="text-xs text-zinc-400">
+            © {new Date().getFullYear()} USEATIFY · ULIS
           </div>
         </div>
       </footer>
 
       {/* ====================================================================
-          BOTTOM-RIGHT FLOATING CONTACT WIDGET (PRESERVED 100%)
+          BOTTOM-RIGHT FLOATING CONTACT WIDGET
       ==================================================================== */}
       <div className="fixed bottom-4 right-4 z-40">
-        {contactWidgetOpen ? (
-          <div className="w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
-            <div className="bg-[#165b40] text-white px-4 py-3 flex items-center justify-between">
-              <div className="flex items-center gap-2 text-xs font-extrabold">
-                <Phone className="w-4 h-4 text-amber-300" />
-                <span>Danh bạ Liên hệ Quản lý Homies ULIS</span>
-              </div>
-              <button
-                type="button"
-                onClick={() => setContactWidgetOpen(false)}
-                className="p-1 rounded-lg bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              >
-                <ChevronDown className="w-4 h-4" />
-              </button>
-            </div>
-            <div className="p-3.5 max-h-80 overflow-y-auto space-y-2.5">
-              {contactCardsList.map((c: any) => (
-                <div
-                  key={c.id}
-                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 text-xs space-y-1"
+        <AnimatePresence mode="wait" initial={false}>
+          {contactWidgetOpen ? (
+            <motion.div
+              key="contact-panel"
+              initial={{ opacity: 0, scale: 0.94, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 10 }}
+              transition={SHEET_SPRING}
+              style={{ transformOrigin: 'bottom right' }}
+              className="w-80 sm:w-96 bg-white rounded-xl border border-zinc-200 shadow-xl overflow-hidden"
+            >
+              <div className="bg-zinc-900 text-white px-4 py-3 flex items-center justify-between">
+                <span className="text-xs font-semibold">Liên hệ quản lý các cơ sở Homies</span>
+                <motion.button
+                  whileTap={{ scale: 0.92 }}
+                  type="button"
+                  onClick={() => setContactWidgetOpen(false)}
+                  className="p-1 rounded-md hover:bg-white/10 text-zinc-300 hover:text-white transition-colors cursor-pointer"
                 >
-                  <div className="font-extrabold text-slate-900">{c.contactName}</div>
-                  <div className="text-[11px] text-slate-500">{c.contactNote}</div>
-                  <div className="flex flex-wrap items-center gap-3 pt-1 font-mono text-[11px] text-emerald-800 font-semibold">
-                    {c.contactPhone && <span>📞 {c.contactPhone}</span>}
-                    {c.contactEmail && <span>✉️ {c.contactEmail}</span>}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setContactWidgetOpen(true)}
-            className="inline-flex items-center gap-2 px-4 py-3 rounded-full bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold shadow-lg border border-white/20 cursor-pointer transition-all"
-          >
-            <Phone className="w-4 h-4 text-amber-300" />
-            <span>Liên hệ Quản lý Homies</span>
-            <ChevronUp className="w-3.5 h-3.5" />
-          </button>
-        )}
+                  <ChevronDown className="w-4 h-4" />
+                </motion.button>
+              </div>
+              <motion.div
+                variants={staggerContainerVariants}
+                initial="hidden"
+                animate="visible"
+                className="max-h-80 overflow-y-auto divide-y divide-zinc-100"
+              >
+                {contactCardsList.map((c: any) => (
+                  <motion.div
+                    key={c.id}
+                    variants={staggerItemVariants}
+                    className="px-4 py-3 hover:bg-zinc-50/80 transition-colors text-xs space-y-1"
+                  >
+                    <div className="font-semibold text-zinc-900">{c.contactName}</div>
+                    <div className="text-[11px] text-zinc-500">{c.contactNote}</div>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 pt-0.5 font-mono text-[11px] text-[#165b40]">
+                      {c.contactPhone && <span>{c.contactPhone}</span>}
+                      {c.contactEmail && <span className="text-zinc-600">{c.contactEmail}</span>}
+                    </div>
+                  </motion.div>
+                ))}
+              </motion.div>
+            </motion.div>
+          ) : (
+            <motion.button
+              key="contact-trigger"
+              type="button"
+              initial={{ opacity: 0, scale: 0.94, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.94, y: 6 }}
+              whileHover={{ y: -1 }}
+              whileTap={{ scale: 0.97 }}
+              transition={QUICK_SPRING}
+              onClick={() => setContactWidgetOpen(true)}
+              className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium shadow-md border border-zinc-800 cursor-pointer transition-colors"
+            >
+              <Phone className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Liên hệ quản lý</span>
+              <ChevronUp className="w-3.5 h-3.5 text-zinc-400" />
+            </motion.button>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );
@@ -6474,7 +7281,7 @@ class AppErrorBoundary extends React.Component<
   static getDerivedStateFromError(error: any) {
     return {
       hasError: true,
-      errorMsg: error?.message || 'Lỗi dữ liệu bộ nhớ đệm trình duyệt.'
+      errorMsg: error?.message || 'Lỗi bộ nhớ trình duyệt.'
     };
   }
 
@@ -6491,24 +7298,23 @@ class AppErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#fbf8f3] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white rounded-2xl border border-slate-200 p-6 shadow-lg text-center space-y-4">
+        <div className="min-h-screen bg-[#fafafa] flex items-center justify-center p-6">
+          <div className="max-w-md w-full bg-white rounded-xl border border-zinc-200 p-6 shadow-xs text-center space-y-4">
             <div className="flex justify-center">
-              <UseatifyBrandLogo className="h-12 w-auto" />
+              <UseatifyBrandLogo className="h-10 w-auto" />
             </div>
-            <h2 className="text-lg font-extrabold text-slate-900">
-              Đang đồng bộ lại dữ liệu USEATIFY
+            <h2 className="text-base font-semibold text-zinc-900">
+              Cần tải lại dữ liệu
             </h2>
-            <p className="text-xs text-slate-600">
-              Hệ thống phát hiện dữ liệu bộ nhớ đệm cũ không tương thích ({this.state.errorMsg}).
-              Bấm nút bên dưới để làm mới và kết nối lại ngay lập tức.
+            <p className="text-xs text-zinc-500 leading-relaxed">
+              Dữ liệu bộ nhớ đệm trên trình duyệt gặp lỗi ({this.state.errorMsg}). Nhấn nút bên dưới để làm mới.
             </p>
             <button
               type="button"
               onClick={this.handleResetAndReload}
-              className="w-full py-3 px-4 rounded-xl bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-extrabold cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-lg bg-[#165b40] hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
             >
-              Làm mới &amp; Mở lại USEATIFY ngay
+              Tải lại trang
             </button>
           </div>
         </div>
@@ -6520,9 +7326,11 @@ class AppErrorBoundary extends React.Component<
 
 export default function App() {
   return (
-    <AppErrorBoundary>
-      <UseatifyMainApp />
-    </AppErrorBoundary>
+    <MotionConfig reducedMotion="user">
+      <AppErrorBoundary>
+        <UseatifyMainApp />
+      </AppErrorBoundary>
+    </MotionConfig>
   );
 }
 
