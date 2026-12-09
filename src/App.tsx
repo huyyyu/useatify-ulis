@@ -67,6 +67,7 @@ import {
   SmoothCollapse,
   AnimatedNotice
 } from './components/MotionPrimitives';
+import { USEATIFY_LOGO_SRC } from './assets/useatifyLogo';
 
 declare global {
   interface Window {
@@ -664,7 +665,6 @@ function getSeatStatusInfo(used: number, total: number) {
 // ============================================================================
 // 4. SUB-COMPONENTS (LOGO, LIVE CAMERA MODAL, BANNER & STAR RATING)
 // ============================================================================
-const USEATIFY_LOGO_SRC = '/useatify-logo.png';
 
 function UseatifyBrandLogo({ className = 'h-12 sm:h-14 w-auto' }: { className?: string }) {
   return (
@@ -3128,7 +3128,7 @@ function UseatifyMainApp() {
 
   return (
     <MotionConfig reducedMotion="user">
-    <div className="min-h-screen bg-[#f7f5f0] text-slate-900 flex flex-col font-sans selection:bg-[#165b40] selection:text-white pb-20">
+    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col font-sans selection:bg-[#165b40] selection:text-white pb-20">
       {/* ====================================================================
           LIVE WEBRTC CAMERA MODAL FOR STUDENT PASS REGISTRATION
       ==================================================================== */}
@@ -3237,7 +3237,7 @@ function UseatifyMainApp() {
       {/* ====================================================================
           TOP HEADER: USEATIFY LOGO + SLOGAN BAR & TOP-RIGHT DROPDOWN SELECTOR
       ==================================================================== */}
-      <header className="sticky top-0 z-40 bg-[#fbf6f0]/92 backdrop-blur-md border-b border-[#e8dfd1]/90 shadow-[0_1px_12px_rgba(22,91,64,0.04)]">
+      <header className="sticky top-0 z-40 bg-[#fbf6f0] border-b border-slate-200 shadow-[0_1px_12px_rgba(22,91,64,0.04)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between py-2.5 sm:py-3 gap-2.5 md:gap-4">
             {/* Brand Identity (Official Logo + Balanced Slogan on Mobile & Laptop) */}
@@ -3317,7 +3317,7 @@ function UseatifyMainApp() {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -6, scale: 0.97 }}
                     transition={{ duration: 0.18, ease: EASE_SMOOTH }}
-                    className="absolute left-0 right-0 md:left-auto md:right-0 mt-2 w-full md:w-80 bg-white/98 backdrop-blur-md rounded-xl shadow-[0_14px_36px_rgba(15,23,42,0.12)] border border-[#e6dfd2] p-1.5 z-50 space-y-1 origin-top-right"
+                    className="absolute left-0 right-0 md:left-auto md:right-0 mt-2 w-full md:w-80 bg-white/98 backdrop-blur-md rounded-xl shadow-[0_14px_36px_rgba(15,23,42,0.12)] border border-slate-200 p-1.5 z-50 space-y-1 origin-top-right"
                   >
                     <motion.button
                       whileTap={{ scale: 0.985 }}
@@ -3518,7 +3518,7 @@ function UseatifyMainApp() {
                       variants={STAGGER_ITEM}
                       whileHover={{ y: -3 }}
                       transition={{ duration: 0.2, ease: EASE_SMOOTH }}
-                      className="group bg-white rounded-2xl border border-[#e6e1d6] shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_14px_30px_rgba(22,91,64,0.09)] hover:border-[#165b40]/30 overflow-hidden flex flex-col justify-between transition-shadow transition-colors duration-200"
+                      className="group bg-white rounded-2xl border border-slate-200 shadow-[0_2px_10px_rgba(15,23,42,0.03)] hover:shadow-[0_14px_30px_rgba(22,91,64,0.09)] hover:border-[#165b40]/30 overflow-hidden flex flex-col justify-between transition-shadow transition-colors duration-200"
                     >
                       <div>
                         <BranchVisualBanner
@@ -3561,7 +3561,7 @@ function UseatifyMainApp() {
 
                           {/* 3-Column Seat Numbers */}
                           <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-0.5">
-                            <div className="bg-[#f8f7f4] rounded-xl px-2 py-2.5 sm:p-3 border border-[#ece8df] text-center min-w-0">
+                            <div className="bg-slate-50 rounded-xl px-2 py-2.5 sm:p-3 border border-slate-200 text-center min-w-0">
                               <div className="text-[11px] sm:text-xs text-slate-500 font-medium leading-snug">
                                 Tổng số chỗ
                               </div>
@@ -3569,7 +3569,7 @@ function UseatifyMainApp() {
                                 {status.total}
                               </div>
                             </div>
-                            <div className="bg-[#f8f7f4] rounded-xl px-2 py-2.5 sm:p-3 border border-[#ece8df] text-center min-w-0">
+                            <div className="bg-slate-50 rounded-xl px-2 py-2.5 sm:p-3 border border-slate-200 text-center min-w-0">
                               <div className="text-[11px] sm:text-xs text-slate-500 font-medium leading-snug">
                                 Đang sử dụng
                               </div>
@@ -3607,7 +3607,7 @@ function UseatifyMainApp() {
                       </div>
 
                       {/* Card Footer Quick Actions */}
-                      <div className="px-4 sm:px-5 py-3 bg-[#faf9f6] border-t border-[#ece8df] flex flex-wrap items-center justify-between gap-2">
+                      <div className="px-4 sm:px-5 py-3 bg-slate-50/70 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
                         <motion.button
                           whileHover={{ x: 2 }}
                           whileTap={{ scale: 0.98 }}
@@ -3666,7 +3666,7 @@ function UseatifyMainApp() {
                       key={item.num}
                       whileHover={{ y: -2 }}
                       transition={{ duration: 0.18, ease: EASE_SMOOTH }}
-                      className="p-5 sm:p-6 rounded-2xl bg-white border border-[#e6e1d6] shadow-[0_2px_8px_rgba(15,23,42,0.025)] hover:shadow-[0_10px_24px_rgba(22,91,64,0.07)] hover:border-[#165b40]/25 flex flex-col justify-between transition-shadow transition-colors duration-200"
+                      className="p-5 sm:p-6 rounded-2xl bg-white border border-slate-200 shadow-[0_2px_8px_rgba(15,23,42,0.025)] hover:shadow-[0_10px_24px_rgba(22,91,64,0.07)] hover:border-[#165b40]/25 flex flex-col justify-between transition-shadow transition-colors duration-200"
                     >
                       <div className="space-y-3">
                         <div className="flex items-center justify-between">
@@ -3699,7 +3699,7 @@ function UseatifyMainApp() {
             {/* 5-STAR REVIEWS (WITH PHOTO) & GÓP Ý HOMIES */}
             <section
               id="community-section"
-              className="bg-white rounded-2xl border border-[#e6e1d6] p-5 sm:p-7 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-6"
+              className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-[0_2px_10px_rgba(15,23,42,0.03)] space-y-6"
             >
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
                 <div className="max-w-2xl space-y-1">
@@ -3716,7 +3716,7 @@ function UseatifyMainApp() {
                 </div>
 
                 {/* Segmented Toggle with Smooth Sliding Active Pill */}
-                <div className="flex flex-wrap sm:inline-flex items-center gap-1 bg-[#f3f0e8] p-1 rounded-xl border border-[#e5dfd2] shrink-0 self-start lg:self-center w-full sm:w-auto">
+                <div className="flex flex-wrap sm:inline-flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 self-start lg:self-center w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setGuestCommunityTab('reviews')}
@@ -3771,7 +3771,7 @@ function UseatifyMainApp() {
                   {/* Left: Submit 5-Star Review Form */}
                   <form
                     onSubmit={handleSubmitGuestReview}
-                    className="lg:col-span-5 bg-[#faf8f4] p-5 sm:p-6 rounded-2xl border border-[#ebe6db] space-y-4"
+                    className="lg:col-span-5 bg-slate-50 p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-4"
                   >
                     <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
                       <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
@@ -3921,7 +3921,7 @@ function UseatifyMainApp() {
                           className={`relative px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                             revFilterBranch === 'ALL'
                               ? 'text-white'
-                              : 'bg-[#f3f0e8] text-slate-700 hover:bg-[#e8e3d7]'
+                              : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                           }`}
                         >
                           {revFilterBranch === 'ALL' && (
@@ -3941,7 +3941,7 @@ function UseatifyMainApp() {
                             className={`relative px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                               revFilterBranch === b.id
                                 ? 'text-white'
-                                : 'bg-[#f3f0e8] text-slate-700 hover:bg-[#e8e3d7]'
+                                : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                             }`}
                           >
                             {revFilterBranch === b.id && (
@@ -3962,7 +3962,7 @@ function UseatifyMainApp() {
                         key="empty-reviews"
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
-                        className="p-8 rounded-2xl bg-[#faf8f4] border border-[#ebe6db] text-center text-sm text-slate-500"
+                        className="p-8 rounded-2xl bg-slate-50 border border-slate-200 text-center text-sm text-slate-500"
                       >
                         Chưa có đánh giá công khai nào cho cơ sở này. Hãy là người đầu tiên gửi đánh
                         giá 5 sao ở biểu mẫu bên cạnh!
@@ -3978,7 +3978,7 @@ function UseatifyMainApp() {
                               animate={{ opacity: 1, y: 0 }}
                               exit={{ opacity: 0, scale: 0.97 }}
                               transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                              className="p-4 sm:p-5 rounded-2xl bg-[#faf8f4] border border-[#ebe6db] hover:border-[#165b40]/25 transition-colors space-y-2.5"
+                              className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 hover:border-[#165b40]/25 transition-colors space-y-2.5"
                             >
                               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-2">
                                 <div className="flex flex-wrap items-center gap-1.5">
@@ -4028,7 +4028,7 @@ function UseatifyMainApp() {
                   key="community-suggestions"
                   {...SUBVIEW_TRANSITION}
                   onSubmit={handleSubmitGuestSuggestion}
-                  className="max-w-2xl mx-auto bg-[#faf8f4] p-6 rounded-2xl border border-[#ebe6db] space-y-4"
+                  className="max-w-2xl mx-auto bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4"
                 >
                   <div className="space-y-1">
                     <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
@@ -4308,10 +4308,10 @@ function UseatifyMainApp() {
               <motion.div
                 key="student-auth-panel"
                 {...SUBVIEW_TRANSITION}
-                className="max-w-3xl mx-auto bg-white rounded-2xl border border-[#e6e1d6] shadow-xs overflow-hidden"
+                className="max-w-3xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden"
               >
                 {/* Switch Login / Register with sliding indicator */}
-                <div className="grid grid-cols-2 border-b border-[#ece7dc] bg-[#faf7f2]">
+                <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50">
                   <button
                     type="button"
                     onClick={() => setStudentAuthMode('login')}
@@ -4785,7 +4785,7 @@ function UseatifyMainApp() {
                               className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer flex items-center justify-between gap-2 ${
                                 isSelected
                                   ? 'bg-emerald-50/90 border-[#165b40] ring-2 ring-[#165b40]/20 shadow-xs'
-                                  : 'bg-[#faf7f2]/70 border-[#e6e1d6] hover:bg-[#f3eee4]'
+                                  : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100'
                               }`}
                             >
                               <div className="min-w-0">
@@ -4816,7 +4816,7 @@ function UseatifyMainApp() {
                     </div>
 
                     {/* ONLY PORTRAIT PHOTO REQUIRED */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-[#faf7f2]/80 border border-[#e6e1d6] space-y-3">
+                    <div className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-xs sm:text-sm font-extrabold text-slate-900">
                           Ảnh cá nhân sinh viên <span className="text-rose-600">*</span>
@@ -4923,7 +4923,7 @@ function UseatifyMainApp() {
                       </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row items-center gap-5 bg-[#faf7f2]/80 p-4 rounded-xl border border-[#e6e1d6]">
+                    <div className="flex flex-col sm:flex-row items-center gap-5 bg-slate-50/80 p-4 rounded-xl border border-slate-200">
                       <img
                         src={currentStudent.portraitPhoto}
                         alt="Portrait"
@@ -5015,7 +5015,7 @@ function UseatifyMainApp() {
                   /* APPROVED STUDENT VIEW: DIGITAL STUDENT CARD + TEMPORARY 6-DIGIT 2-HOUR PASS SERVICE */
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
                     {/* LEFT COLUMN: DIGITAL HOMIES STUDENT CARD */}
-                    <div className="lg:col-span-5 bg-white rounded-2xl border border-[#e6e1d6] shadow-sm overflow-hidden">
+                    <div className="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                       {/* REDESIGNED CLEAN HEADER BAR FOR BOTH LAPTOP & PHONE (NO WRAPPED BADGE OR BROKEN WORDS) */}
                       <div className="relative overflow-hidden bg-gradient-to-r from-[#165b40] via-[#1a6a4b] to-[#1f7a56] px-4 sm:px-5 py-4 text-white space-y-1.5">
                         <div
@@ -5159,7 +5159,7 @@ function UseatifyMainApp() {
                     </div>
 
                     {/* RIGHT COLUMN: REQUEST 2-HOUR ENTRY CODE (+ MOBILE CHANGE PASSWORD AT BOTTOM) */}
-                    <div className="lg:col-span-7 bg-white rounded-2xl border border-[#e6e1d6] p-5 sm:p-8 shadow-xs space-y-6">
+                    <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-xs space-y-6">
                       <div className="space-y-1.5 border-b border-slate-200 pb-4">
                         <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#165b40]">
                           <Ticket className="w-4 h-4 shrink-0" />
@@ -5196,7 +5196,7 @@ function UseatifyMainApp() {
                                 className={`p-3.5 rounded-xl border text-left transition-colors cursor-pointer ${
                                   selected
                                     ? 'bg-emerald-50/90 border-[#165b40] ring-2 ring-[#165b40]/20 shadow-xs'
-                                    : 'bg-[#faf7f2]/70 border-[#e6e1d6] hover:bg-[#f3eee4]'
+                                    : 'bg-slate-50/70 border-slate-200 hover:bg-slate-100'
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2">
@@ -5243,7 +5243,7 @@ function UseatifyMainApp() {
                             animate={{ opacity: 1 }}
                             exit={{ opacity: 0 }}
                             transition={{ duration: 0.2 }}
-                            className="p-5 rounded-xl bg-[#faf7f2]/80 border border-[#e6e1d6] text-center text-xs sm:text-sm text-slate-500"
+                            className="p-5 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs sm:text-sm text-slate-500"
                           >
                             Chưa có mã số ra vào nào đang trong thời hạn 2 tiếng.
                           </motion.div>
@@ -5419,7 +5419,7 @@ function UseatifyMainApp() {
               <motion.div
                 key="staff-login-card"
                 {...SUBVIEW_TRANSITION}
-                className="max-w-md mx-auto bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-5"
+                className="max-w-md mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5"
               >
                 <div className="text-center space-y-1">
                   <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-900 text-white mb-1 shadow-xs">
@@ -5534,12 +5534,12 @@ function UseatifyMainApp() {
                   <aside
                     onMouseEnter={() => setIsStaffSidebarHovered(true)}
                     onMouseLeave={() => setIsStaffSidebarHovered(false)}
-                    className={`w-full bg-white rounded-2xl border border-[#e6e1d6] shadow-xs transition-[width] duration-250 ease-out shrink-0 overflow-hidden ${
+                    className={`w-full bg-white rounded-2xl border border-slate-200 shadow-xs transition-[width] duration-250 ease-out shrink-0 overflow-hidden ${
                       isStaffSidebarPinned || isStaffSidebarHovered ? 'lg:w-72' : 'lg:w-20'
                     }`}
                   >
                     {/* Sidebar Header with Pin / Auto-Collapse Toggle Button */}
-                    <div className="px-3.5 py-3 border-b border-[#ece7dc] flex items-center justify-between gap-2 bg-[#faf7f2]">
+                    <div className="px-3.5 py-3 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50">
                       <span
                         className={`text-[11px] font-extrabold text-slate-500 uppercase tracking-wider truncate ${
                           isStaffSidebarPinned || isStaffSidebarHovered ? '' : 'lg:hidden'
@@ -5578,7 +5578,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'seats'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'seats' && (
@@ -5607,7 +5607,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'entry_codes'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'entry_codes' && (
@@ -5642,7 +5642,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'student_approvals'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'student_approvals' && (
@@ -5676,7 +5676,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'moderation'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'moderation' && (
@@ -5710,7 +5710,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'suggestions'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'suggestions' && (
@@ -5744,7 +5744,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'branding_contact'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'branding_contact' && (
@@ -5773,7 +5773,7 @@ function UseatifyMainApp() {
                         className={`relative w-full flex items-center justify-between px-3 py-2.5 sm:py-3 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
                           staffSubTab === 'account'
                             ? 'text-white'
-                            : 'text-slate-700 hover:bg-[#faf7f2]'
+                            : 'text-slate-700 hover:bg-slate-50'
                         }`}
                       >
                         {staffSubTab === 'account' && (
@@ -5816,7 +5816,7 @@ function UseatifyMainApp() {
                               <motion.div
                                 layout
                                 key={branch.id}
-                                className="bg-white rounded-2xl border border-[#e6e1d6] p-4 sm:p-6 shadow-xs space-y-5"
+                                className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5"
                               >
                                 {/* Card Header */}
                                 <div className="space-y-2.5 pb-3.5 border-b border-slate-100">
@@ -5842,7 +5842,7 @@ function UseatifyMainApp() {
                                       <span className="truncate">{branch.address}</span>
                                     </span>
 
-                                    <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-[#faf7f2] border border-[#ece7dc] text-slate-600 text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0">
+                                    <span className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg bg-slate-50 border border-slate-200 text-slate-600 text-[11px] sm:text-xs font-medium whitespace-nowrap shrink-0">
                                       <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 shrink-0" />
                                       <span>
                                         Cập nhật:{' '}
@@ -5855,7 +5855,7 @@ function UseatifyMainApp() {
                                 </div>
 
                                 {/* Center Large Seat Display Box */}
-                                <div className="bg-[#faf7f2]/80 rounded-xl py-5 px-4 text-center border border-[#ece7dc] space-y-1">
+                                <div className="bg-slate-50/80 rounded-xl py-5 px-4 text-center border border-slate-200 space-y-1">
                                   <div className="flex items-baseline justify-center gap-1.5 font-mono tabular-nums">
                                     <AnimatedNumber
                                       value={branch.used}
@@ -6020,7 +6020,7 @@ function UseatifyMainApp() {
                       <motion.div
                         key="staff-sub-entry-codes"
                         {...SUBVIEW_TRANSITION}
-                        className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-6"
+                        className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6"
                       >
                         <div className="border-b border-slate-200 pb-4">
                           <h3 className="text-lg sm:text-xl font-bold text-slate-900">
@@ -6035,7 +6035,7 @@ function UseatifyMainApp() {
                         </div>
 
                         {scopedEntryRequests.length === 0 ? (
-                          <div className="p-8 rounded-xl bg-[#faf7f2]/80 border border-[#e6e1d6] text-center text-xs text-slate-500">
+                          <div className="p-8 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs text-slate-500">
                             Hiện không có yêu cầu xin cấp mã số ra vào nào tại cơ sở của bạn.
                           </div>
                         ) : (
@@ -6057,7 +6057,7 @@ function UseatifyMainApp() {
                                       ? 'bg-slate-900 text-white border-emerald-500 shadow-md'
                                       : req.priorActivePassWarning
                                       ? 'bg-amber-50/70 border-amber-400 text-slate-900 shadow-xs'
-                                      : 'bg-[#faf7f2]/70 border-[#e6e1d6] text-slate-900'
+                                      : 'bg-slate-50/70 border-slate-200 text-slate-900'
                                   }`}
                                 >
                                   <div className="flex items-start justify-between gap-3">
@@ -6164,7 +6164,7 @@ function UseatifyMainApp() {
                       <motion.div
                         key="staff-sub-students"
                         {...SUBVIEW_TRANSITION}
-                        className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-6"
+                        className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-6"
                       >
                         <div className="border-b border-slate-200 pb-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                           <div className="space-y-1">
@@ -6296,7 +6296,7 @@ function UseatifyMainApp() {
                         </AnimatePresence>
 
                         {scopedStudentAccounts.length === 0 ? (
-                          <div className="p-8 rounded-xl bg-[#faf7f2]/80 border border-[#e6e1d6] text-center text-xs text-slate-500">
+                          <div className="p-8 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs text-slate-500">
                             {studentSearchCode.trim()
                               ? `Không tìm thấy sinh viên nào có mã sinh viên chứa "${studentSearchCode.trim()}".`
                               : 'Chưa có sinh viên nào đăng ký Thẻ sinh viên số.'}
@@ -6320,7 +6320,7 @@ function UseatifyMainApp() {
                                   className={`rounded-2xl border transition-colors overflow-hidden ${
                                     isPending || isPendingPwReset
                                       ? 'bg-amber-50/40 border-amber-300'
-                                      : 'bg-[#faf7f2]/70 border-[#e6e1d6]'
+                                      : 'bg-slate-50/70 border-slate-200'
                                   }`}
                                 >
                                   {/* COMPACT EXTERIOR: ONLY NAME & STUDENT CODE */}
@@ -6478,13 +6478,13 @@ function UseatifyMainApp() {
                       <motion.div
                         key="staff-sub-moderation"
                         {...SUBVIEW_TRANSITION}
-                        className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-5"
+                        className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-5"
                       >
                         <h3 className="text-lg font-bold text-slate-900">
                           Kiểm duyệt Đánh giá 5 sao kèm ảnh thực tế ({scopedModerationReviews.length})
                         </h3>
                         {scopedModerationReviews.length === 0 ? (
-                          <div className="p-8 rounded-xl bg-[#faf7f2]/80 border border-[#e6e1d6] text-center text-xs text-slate-500">
+                          <div className="p-8 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs text-slate-500">
                             Chưa có đánh giá nào cho khu vực này.
                           </div>
                         ) : (
@@ -6498,7 +6498,7 @@ function UseatifyMainApp() {
                                 animate={{ opacity: 1, y: 0 }}
                                 exit={{ opacity: 0, y: -8, scale: 0.97 }}
                                 transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                                className="p-4 rounded-xl bg-[#faf7f2]/70 border border-[#e6e1d6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                               >
                                 <div className="space-y-1.5">
                                   <div className="flex flex-wrap items-center gap-2">
@@ -6565,7 +6565,7 @@ function UseatifyMainApp() {
                         className="space-y-6"
                       >
                         {/* SECTION 1: GÓP Ý MỚI CHỜ DUYỆT */}
-                        <div className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-slate-900">
                               Góp ý Homies chờ duyệt (
@@ -6581,7 +6581,7 @@ function UseatifyMainApp() {
                           {scopedSuggestions.filter(
                             (s) => !s.status || s.status === 'unread' || s.status === 'pending'
                           ).length === 0 ? (
-                            <div className="p-6 rounded-xl bg-[#faf7f2]/80 border border-[#ece7dc] text-center text-xs text-slate-500">
+                            <div className="p-6 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs text-slate-500">
                               Hiện không có góp ý mới nào đang chờ duyệt.
                             </div>
                           ) : (
@@ -6657,7 +6657,7 @@ function UseatifyMainApp() {
                         </div>
 
                         {/* SECTION 2: GÓP Ý ĐƯỢC GHI NHẬN */}
-                        <div className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-[#165b40]">
                               Góp ý được ghi nhận (
@@ -6673,7 +6673,7 @@ function UseatifyMainApp() {
                           {scopedSuggestions.filter(
                             (s) => s.status === 'acknowledged' || s.status === 'resolved'
                           ).length === 0 ? (
-                            <div className="p-6 rounded-xl bg-[#faf7f2]/80 border border-[#ece7dc] text-center text-xs text-slate-500">
+                            <div className="p-6 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs text-slate-500">
                               Chưa có góp ý nào trong danh sách được ghi nhận.
                             </div>
                           ) : (
@@ -6746,7 +6746,7 @@ function UseatifyMainApp() {
                         </div>
 
                         {/* SECTION 3: ĐÃ THỰC HIỆN */}
-                        <div className="bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4">
+                        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4">
                           <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                             <h3 className="text-lg font-bold text-slate-800">
                               Đã thực hiện (
@@ -6755,7 +6755,7 @@ function UseatifyMainApp() {
                           </div>
 
                           {scopedSuggestions.filter((s) => s.status === 'completed').length === 0 ? (
-                            <div className="p-6 rounded-xl bg-[#faf7f2]/80 border border-[#ece7dc] text-center text-xs text-slate-500">
+                            <div className="p-6 rounded-xl bg-slate-50/80 border border-slate-200 text-center text-xs text-slate-500">
                               Chưa có góp ý nào trong mục Đã thực hiện.
                             </div>
                           ) : (
@@ -6771,7 +6771,7 @@ function UseatifyMainApp() {
                                     animate={{ opacity: 1, y: 0 }}
                                     exit={{ opacity: 0, y: -8, scale: 0.97 }}
                                     transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-                                    className="p-4 rounded-xl bg-[#faf7f2]/70 border border-[#e6e1d6] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                                    className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                                   >
                                     <div className="space-y-1">
                                       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -6815,7 +6815,7 @@ function UseatifyMainApp() {
                         key="staff-sub-contact"
                         {...SUBVIEW_TRANSITION}
                         onSubmit={handleSaveStaffContactInfo}
-                        className="max-w-xl bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4"
+                        className="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
                       >
                         <h3 className="text-lg font-bold text-slate-900">
                           Cập nhật Thông tin Liên hệ ({currentAccount.displayName})
@@ -6885,7 +6885,7 @@ function UseatifyMainApp() {
                         key="staff-sub-account"
                         {...SUBVIEW_TRANSITION}
                         onSubmit={handleSaveSelfAccount}
-                        className="max-w-xl bg-white rounded-2xl border border-[#e6e1d6] p-6 sm:p-8 shadow-xs space-y-4"
+                        className="max-w-xl bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-xs space-y-4"
                       >
                         <h3 className="text-lg font-bold text-slate-900">
                           Đổi mật khẩu &amp; Bảo mật tài khoản cá nhân
@@ -6983,7 +6983,7 @@ function UseatifyMainApp() {
       {/* ====================================================================
           FOOTER WITH OFFICIAL USEATIFY LOGO & SLOGAN
       ==================================================================== */}
-      <footer className="bg-[#fbf6f0] border-t border-[#e8dfd1] mt-12 py-8">
+      <footer className="bg-[#fbf6f0] border-t border-slate-200 mt-12 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <UseatifyBrandLogo className="h-10 w-auto" />
@@ -7012,7 +7012,7 @@ function UseatifyMainApp() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 14 }}
               transition={{ duration: 0.22, ease: EASE_SMOOTH }}
-              className="w-80 sm:w-96 bg-white rounded-2xl border border-[#e6e1d6] shadow-[0_20px_48px_rgba(15,23,42,0.18)] overflow-hidden origin-bottom-right"
+              className="w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-[0_20px_48px_rgba(15,23,42,0.18)] overflow-hidden origin-bottom-right"
             >
               <div className="bg-gradient-to-r from-[#165b40] to-[#124b35] text-white px-4 py-3 flex items-center justify-between">
                 <div className="flex items-center gap-2 text-xs font-extrabold">
@@ -7032,7 +7032,7 @@ function UseatifyMainApp() {
                 {contactCardsList.map((c: any) => (
                   <div
                     key={c.id}
-                    className="p-3 rounded-xl bg-[#faf8f4] border border-[#ebe6db] hover:border-[#165b40]/30 transition-colors text-xs space-y-1"
+                    className="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-[#165b40]/30 transition-colors text-xs space-y-1"
                   >
                     <div className="font-extrabold text-slate-900">{c.contactName}</div>
                     <div className="text-[11px] text-slate-500">{c.contactNote}</div>
